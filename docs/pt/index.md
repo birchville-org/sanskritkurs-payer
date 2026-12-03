@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Curso de Sânscrito"
   text: "Um curso completo"
-  tagline: "por Alois Payer (Biblioteca Global Village de Tüpfli)"
+  tagline: "por Alois Payer"
   actions:
     - theme: brand
       text: "Iniciar Curso"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 O **curso de sânscrito** de Alois Payer é um curso abrangente e cientificamente fundamentado para o aprendizado da língua sânscrita e do sistema de escrita Devanāgarī. Esta edição digital disponibiliza o curso completo em um ambiente de leitura moderno, multilíngue e pesquisável.
 
-Os idiomas foram traduzidos automaticamente do alemão por meio de uma cascata de IA em múltiplos estágios. Relatórios sobre erros de tradução são muito bem-vindos.
+Os idiomas foram traduzidos de forma totalmente automática a partir do alemão com a ajuda de uma IA executada localmente (Qwen3.6-35B-A3B-4bit). Relatórios sobre erros de tradução são muito bem-vindos.
 
 - **Contato e Contribuição**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki do Projeto](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versão atual**: v2.0.1
+- **Versão atual**: v2.0.2
 :::

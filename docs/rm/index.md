@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Kurs da Sanscrit"
   text: "In curs cumplet"
-  tagline: "d'Alois Payer (Biblioteca Global Village da Tüpfli)"
+  tagline: "d'Alois Payer"
   actions:
     - theme: brand
       text: "Cumenzar il curs"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Il **curs da sanscrit** d'Alois Payer è in curs cumplet, fundà scientificamain per l'aprendiment da la lingua sanscrita e da la scrittira Devanāgarī. Questa ediziun digitala metta a disposiziun l'entir curs en in ambient da lectura modern, multilingu e tschertgabel.
 
-Las linguas èn vegnidas traduidas cumplettamain automaticamain dal tudestg cun agid d'ina cascada da IA multistadiala. Remartgas davant erurs da traducziun èn bainvegnidas.
+Las linguas èn vegnidas traduidas cumplettamain automaticamain dal tudestg cun agid d'ina IA operada localmain (Qwen3.6-35B-A3B-4bit). Remartgas davant erurs da traducziun èn bainvegnidas.
 
 - **Contact & participaziun**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editur online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versiun actuala**: v2.0.1
+- **Versiun actuala**: v2.0.2
 :::

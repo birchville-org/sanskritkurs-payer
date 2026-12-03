@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "ስንስክሪት ኮርስ"
   text: "አጠቃላይ የማስተዋወቂያ ኮርስ"
-  tagline: "ፖን አሎይስ ፓየር (ቲፕፍሊ ዘ ክሎባል ቪለጅ ላይብራሪ)"
+  tagline: "ፖን አሎይስ ፓየር"
   actions:
     - theme: brand
       text: "ኮርስ ይጀምሩ"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 የአሎይስ ፓየር **ሳንስክሪት ኮርስ** ሳንስክሪት ቋንቋ እና ዴቫናጋሪ ፊደልን ለመማር የተሟላ፣ በሳይንሳዊ መሰረት የተመሰረተ የትምህርት ስርዓት ነው። ይህ ዲጂታል ስሪት ሙሉውን ኮርስ በዘመናዊ፣ ባለብዙ ቋንቋ እና በፍጹም የሚፈለግበት የማንበብ አካባቢ ያቀርባል።
 
-ቋንቋዎቹ በሙሉ በራስ-ሰር በአንድ ብዙ-ደረጃ የኤፒአይ (AI) ካስኬድ ረዳት በመጠቀም ከጀርመን ቋንቋ ተተርጉመዋል። ስለ ትርጉም ስህተቶች የሚመለከቱ ማሳወቂያዎች በጣም የሚደገፉ ናቸው።
+ቋንቋዎቹ በአካባቢው በሚሰራ ሰው ሰራሽ ብልህነት (Qwen3.6-35B-A3B-4bit) እገዛ ሙሉ በሙሉ በራስ-ሰር ከጀርመንኛ ተተርጉመዋል። ስለ ትርጉም ስህተቶች የሚመለከቱ ማሳወቂያዎች በጣም የሚደገፉ ናቸው።
 
 - **አግኙን እና አስተዋጽኦ**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **የመስመር ላይ አርታዒ**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **የቅርብ ጊዜ ስሪት**: v2.0.1
+- **የቅርብ ጊዜ ስሪት**: v2.0.2
 :::

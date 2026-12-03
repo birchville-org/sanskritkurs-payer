@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskrito kursas"
   text: "Išsamus kursas"
-  tagline: "Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "Alois Payer"
   actions:
     - theme: brand
       text: "Pradėti kursą"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Sanskrito kursas** Aloiso Payerio yra išsamus, moksliniu pagrindu paremtas kursas sansrito kalbai ir devanagari raštui išmokti. Ši skaitmeninė versija pateikia visą kursą šiuolaikinėje, daugiakalbėje ir ieškojimo funkciją turinčioje skaitymo aplinkoje.
 
-Kalbos buvo visiškai automatiškai išverstos iš vokiečių kalbos naudojant daugiaetapę dirbtinio intelekto grandinę. Atsiliepimai dėl vertimo klaidų yra labai laukiami.
+Kalbos buvo visiškai automatiškai išverstos iš vokiečių kalbos naudojant lokaliai veikiantį dirbtinį intelektą (Qwen3.6-35B-A3B-4bit). Atsiliepimai dėl vertimo klaidų yra labai laukiami.
 
 - **Kontaktai ir dalyvavimas**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projekto wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Internetinis redaktorius**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Dabartinė versija**: v2.0.1
+- **Dabartinė versija**: v2.0.2
 :::

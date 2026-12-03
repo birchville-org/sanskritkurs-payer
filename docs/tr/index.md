@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskrit Kursu"
   text: "Tam kapsamlı eğitim programı"
-  tagline: "Alois Payer tarafından (Tüpfli'nin Global Village Kütüphanesi)"
+  tagline: "Alois Payer tarafından"
   actions:
     - theme: brand
       text: "Kursu Başlat"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Alois Payer'in **Sanskrit Kursu**, Sanskrit dili ve Devanāgarī yazısının öğrenilmesi için kapsamlı, bilimsel temelli bir eğitim programıdır. Bu dijital baskı, tüm kursu modern, çok dilli ve aranabilir bir okuma ortamında sunmaktadır.
 
-Diller, çok aşamalı bir yapay zeka zinciri kullanılarak tamamen otomatik olarak Almancadan çevrilmiştir. Çeviri hatalarına ilişkin bildirimler son derece memnuniyetle karşılanır.
+Diller, yerel olarak çalıştırılan bir yapay zeka (Qwen3.6-35B-A3B-4bit) yardımıyla tamamen otomatik olarak Almancadan çevrilmiştir. Çeviri hatalarına ilişkin bildirimler son derece memnuniyetle karşılanır.
 
 - **İletişim & Katılım**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Proje Viki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Çevrimiçi Düzenleyici**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Güncel Sürüm**: v2.0.1
+- **Güncel Sürüm**: v2.0.2
 :::

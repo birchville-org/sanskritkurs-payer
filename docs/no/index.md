@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskritkurs"
   text: "Et komplett lærekurs"
-  tagline: "av Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "av Alois Payer"
   actions:
     - theme: brand
       text: "Start kurset"
@@ -26,11 +26,11 @@ features:
 ::: note-box
 Alois Payers **Sanskritkurs** er et omfattende, vitenskapelig fundert læreverk for å lære sanskrit og devanāgarī-skrift. Denne digitale utgaven presenterer hele kurset i et moderne, flerspråklig og søkbart lesemiljø.
 
-Språkene ble helautomatisk oversatt fra tysk ved hjelp av en flertrinns AI-kaskade. Tilbakemeldinger om oversettelsesfeil tas imot med stor takk.
+Språkene ble helautomatisk oversatt fra tysk ved hjelp av en lokalt kjørt AI (Qwen3.6-35B-A3B-4bit). Tilbakemeldinger om oversettelsesfeil tas imot med stor takk.
 
 - **Kontakt og medvirkning**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Prosjekt-wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online-redigerer**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Gjeldende versjon**: v2.0.1
+- **Gjeldende versjon**: v2.0.2
 :::
 

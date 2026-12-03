@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskritkursus"
   text: "'n Volledige Leerloopbaan"
-  tagline: "deur Alois Payer (Tüpfli se Globale Dorpbiblioteek)"
+  tagline: "deur Alois Payer"
   actions:
     - theme: brand
       text: "Begin Kursus"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Die **Sanskrit-kursusse** van Alois Payer is 'n omvattende, wetenskaplik gefundeerde kursus vir die aanleer van die Sanskrit-taal en die Devanāgarī-skrif. Hierdie digitale uitgawe bied die volledige kursus aan in 'n moderne, meertalige en deursoekbare leesomgewing.
 
-Die tale is met behulp van 'n meertrappige KI-kaskade outomaties uit Duits vertaal. Terugvoer aangaande vertaalfoute is baie welkom.
+Die tale is met behulp van 'n plaaslik bedryfde KI (Qwen3.6-35B-A3B-4bit) volledig outomaties uit Duits vertaal. Terugvoer aangaande vertaalfoute is baie welkom.
 
 - **Kontak & Samewerking**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projek-Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Aanlyn-redigeerder**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Huidige weergawe**: v2.0.1
+- **Huidige weergawe**: v2.0.2
 :::

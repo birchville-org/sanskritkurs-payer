@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Cours de sanskrit"
   text: "Un cours complet"
-  tagline: "par Alois Payer (Bibliothèque Global Village de Tüpfli)"
+  tagline: "par Alois Payer"
   actions:
     - theme: brand
       text: "Démarrer le cours"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Le **cours de sanskrit** d'Alois Payer est un programme complet et scientifiquement fondé pour l'apprentissage de la langue sanskrite et de l'écriture Devanāgarī. Cette édition numérique met à disposition l'intégralité du cours dans un environnement de lecture moderne, multilingue et consultable.
 
-Les langues ont été entièrement traduites automatiquement de l'allemand à l'aide d'une cascade d'intelligence artificielle multi-niveaux. Les signalements concernant des erreurs de traduction sont les bienvenus.
+Les langues ont été entièrement traduites automatiquement de l'allemand à l'aide d'une IA exécutée localement (Qwen3.6-35B-A3B-4bit). Les signalements concernant des erreurs de traduction sont les bienvenus.
 
 - **Contact & Contribution** : [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub** : [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Éditeur en ligne** : Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Version actuelle** : v2.0.1
+- **Version actuelle** : v2.0.2
 :::

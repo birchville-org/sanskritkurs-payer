@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Curriculum Sanscriticum"
   text: "Curriculum integrum"
-  tagline: "a Alois Payer (Bibliotheca Global Village Tüpfli)"
+  tagline: "a Alois Payer"
   actions:
     - theme: brand
       text: "Initium cursus"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Cursus Sanscriticus** Alois Payer est cursus comprehensivus, fundamentum scientificum habens, ad linguam Sanscriticam et scripturam Devanāgarī discendam. Haec editio digitalis totum cursum in ambiente legendi moderno, multilingue et perquiribili praebet.
 
-Linguae per gradus plures AI cascade omnino automaticè e Germanico in alias linguas conversae sunt. Nuntii de erroribus translationis valde accepti sunt.
+Linguae ope intellegentiae artificialis localiter operantis (Qwen3.6-35B-A3B-4bit) omnino automatice e lingua Germanica conversae sunt. Nuntii de erroribus translationis valde accepti sunt.
 
 - **Contactus & Participatio**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor interretialis**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versio Recens**: v2.0.1
+- **Versio Recens**: v2.0.2
 :::

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "szanszkit kurzus"
   text: "Teljes tanfolyam"
-  tagline: "Alois Payer (Tüpfli Global Village Library) szerzőtől"
+  tagline: "Alois Payer szerzőtől"
   actions:
     - theme: brand
       text: "Kurzus indítása"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Alois Payer **szanszkrit kurzja** egy átfogó, tudományosan megalapozott képzés a szanszkrit nyelv és a devanágari írás elsajátításához. Ez a digitális kiadás az egész kurzust egy modern, többnyelvű és kereshető olvasói környezetben biztosítja.
 
-A nyelveket egy többlépcsős AI-kaskád segítségével teljesen automatikusan fordítottuk le németből. A fordítási hibákkal kapcsolatos visszajelzéseket nagyon szívesen fogadjuk.
+A nyelveket egy helyben futtatott mesterséges intelligencia (Qwen3.6-35B-A3B-4bit) segítségével teljesen automatikusan fordítottuk le németből. A fordítási hibákkal kapcsolatos visszajelzéseket nagyon szívesen fogadjuk.
 
 - **Kapcsolat & Közreműködés**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projekt Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online szerkesztő**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Jelenlegi verzió**: v2.0.1
+- **Jelenlegi verzió**: v2.0.2
 :::

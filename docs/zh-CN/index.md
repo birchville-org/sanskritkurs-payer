@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "梵语课程"
   text: "一套完整的教程"
-  tagline: "Alois Payer 著（Tüpfli's Global Village Library）"
+  tagline: "Alois Payer 著"
   actions:
     - theme: brand
       text: "开始课程"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 阿洛伊斯·派尔（Alois Payer）的**梵语课程**是一门全面、学术严谨的课程，旨在教授梵语语言和天城文书写系统。此数字版本以现代化的、多语言且可搜索的阅读环境呈现整个课程。
 
-这些语言已通过多级AI级联系统完全自动地从德语翻译而来。欢迎反馈任何翻译错误。
+这些语言是通过本地运行的 AI（Qwen3.6-35B-A3B-4bit）完全自动地从德语翻译而来。欢迎反馈任何翻译错误。
 
 - **联系与贡献**：[webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**：[项目维基](https://birchville-org.github.io/sanskritkurs-payer)
 - **在线编辑器**：Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **当前版本**：v2.0.1
+- **当前版本**：v2.0.2
 :::

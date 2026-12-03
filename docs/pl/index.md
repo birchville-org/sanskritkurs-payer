@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Kurs sanskrytu"
   text: "Kompletny program nauczania"
-  tagline: "autorstwa Aloisa Payera (Biblioteka Global Village Tüpfli)"
+  tagline: "autorstwa Aloisa Payera"
   actions:
     - theme: brand
       text: "Rozpocznij kurs"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Kurs sanskrytu** Aloisa Payera to kompleksowy, naukowo ugruntowany program nauczania języka sanskrytu i pisma Devanagari. Ta cyfrowa edycja udostępnia cały kurs w nowoczesnym, wielojęzycznym i przeszukiwalnym środowisku czytania.
 
-Języki zostały całkowicie automatycznie przetłumaczone z języka niemieckiego przy użyciu wieloetapowej kaskady sztucznej inteligencji. Zgłoszenia dotyczące błędów w tłumaczeniu są bardzo mile widziane.
+Języki zostały w pełni automatycznie przetłumaczone z języka niemieckiego przy użyciu lokalnie działającej sztucznej inteligencji (Qwen3.6-35B-A3B-4bit). Zgłoszenia dotyczące błędów w tłumaczeniu są bardzo mile widziane.
 
 - **Kontakt i współpraca**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki projektu](https://birchville-org.github.io/sanskritkurs-payer)
 - **Edytor online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Aktualna wersja**: v2.0.1
+- **Aktualna wersja**: v2.0.2
 :::

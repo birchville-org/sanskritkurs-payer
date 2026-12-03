@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Sanskritkurs
   text: Ein vollständiger Lehrgang
-  tagline: "von Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "von Alois Payer"
   actions:
     - theme: brand
       text: Kurs Starten
@@ -25,9 +25,9 @@ features:
 ::: note-box
 Der **Sanskritkurs** von Alois Payer ist ein umfassender, wissenschaftlich fundierter Lehrgang zum Erlernen der Sanskrit-Sprache und Devanāgarī-Schrift. Diese digitale Ausgabe stellt den gesamten Kurs in einer modernen, mehrsprachigen und durchsuchbaren Leseumgebung bereit.
 
-Die Sprachen wurden mit Hilfe einer KI (Qwen3.6-32B) vollständig automatisch aus dem Deutschen übersetzt. Meldungen betreffend Übersetzungsfehler sind sehr willkommen.
+Die Sprachen wurden mit Hilfe einer lokal betriebenen KI (Qwen3.6-35B-A3B-4bit) vollständig automatisch aus dem Deutschen übersetzt. Meldungen betreffend Übersetzungsfehler sind sehr willkommen.
 - **Bemerkungen & Kontakt**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **Open-Source-Editor Zentauri**: Standalone Markdown-Editor auf [GitHub](https://github.com/birchville-org/zentauri)
 - **Entwickler-Wiki & Architektur**: [GitHub Project Wiki](https://github.com/birchville-org/sanskritkurs-payer/wiki)
-- **Aktuelle Version**: v2.0.1
+- **Aktuelle Version**: v2.0.2
 :::

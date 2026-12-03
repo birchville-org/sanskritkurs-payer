@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskrit Course"
   text: "A Complete Course of Instruction"
-  tagline: "by Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "by Alois Payer"
   actions:
     - theme: brand
       text: "Start Course"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Alois Payer's **Sanskrit Course** is a comprehensive, scientifically grounded course for learning the Sanskrit language and Devanāgarī script. This digital edition presents the entire course in a modern, multilingual, and searchable reading environment.
 
-The languages were fully automatically translated from German with the help of a multi-stage AI cascade. Reports regarding translation errors are highly welcome.
+The languages were fully automatically translated from German with the help of a locally run AI (Qwen3.6-35B-A3B-4bit). Reports regarding translation errors are highly welcome.
 
 - **Contact & Contribution**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online Editor**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Current Version**: v2.0.1
+- **Current Version**: v2.0.2
 :::

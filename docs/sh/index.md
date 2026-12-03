@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskritski kurs"
   text: "Kompletni tečaj"
-  tagline: "Aloisa Payera (Knjižnica Tüpfli's Global Village)"
+  tagline: "Aloisa Payera"
   actions:
     - theme: brand
       text: "Pokreni tečaj"
@@ -26,11 +26,11 @@ features:
 ::: note-box
 **Sanskritski tečaj** Aloisa Payera sveobuhvatan je, znanstveno utemeljen tečaj za učenje sanskrtskog jezika i pisma devanāgarī. Ovo digitalno izdanje predstavlja cijeli tečaj u modernom, višejezičnom okruženju za čitanje s mogućnošću pretraživanja.
 
-Jezici su potpuno automatski prevedeni s njemačkog jezika pomoću višestupanjske AI kaskade. Prijave pogrešaka u prijevodu vrlo su dobrodošle.
+Jezici su potpuno automatski prevedeni s njemačkog jezika pomoću lokalno pokretane umjetne inteligencije (Qwen3.6-35B-A3B-4bit). Prijave pogrešaka u prijevodu vrlo su dobrodošle.
 
 - **Kontakt i suradnja**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online urednik**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Trenutna verzija**: v2.0.1
+- **Trenutna verzija**: v2.0.2
 :::
 

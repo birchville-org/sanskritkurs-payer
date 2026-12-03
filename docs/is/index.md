@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskrítnámskeið"
   text: "Alhliða námskeið"
-  tagline: "eftir Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "eftir Alois Payer"
   actions:
     - theme: brand
       text: "Hefja námskeið"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Sanskrítnámskeið** Alois Payer er yfirgripsmikið, vísindalega byggt námskeið til að læra sanskrít og devanāgarī-letur. Þessi stafræna útgáfa býður upp á allt námskeiðið í nútímalegu, fjöltyngdu og leitarbæru lesumhverfi.
 
-Tungumálin voru þýdd sjálfvirkt úr þýsku með margra þrepa gervigreindarkeðju. Ábendingar um þýðingarvillur eru mjög vel þegnar.
+Tungumálin voru þýdd alveg sjálfvirkt úr þýsku með hjálp staðbundinnar gervigreindar (Qwen3.6-35B-A3B-4bit). Ábendingar um þýðingarvillur eru mjög vel þegnar.
 
 - **Hafa samband og þátttaka**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki verkefnisins](https://birchville-org.github.io/sanskritkurs-payer)
 - **Netritill**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Núverandi útgáfa**: v2.0.1
+- **Núverandi útgáfa**: v2.0.2
 :::

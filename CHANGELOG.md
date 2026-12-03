@@ -3,6 +3,11 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.2] - 2026-12-03
+### Geändert
+- **Startseiten-Tagline (47 Sprachen)**: Klammerausdruck `(Tüpfli's Global Village Library)` bzw. seine lokalisierten Entsprechungen aus dem Hero-`tagline` aller 47 `docs/**/index.md`-Dateien (18 aktive + 29 archivierte Sprachen) entfernt; Quellenhinweis im `impressum.md` bleibt unverändert.
+- **KI-Übersetzungshinweis (47 Sprachen)**: Hinweis im `note-box`-Block aller 47 Startseiten auf lokal betriebene KI (`Qwen3.6-35B-A3B-4bit`) vereinheitlicht.
+
 ## [2.0.1] - 2026-11-23
 ### Behoben
 - **`:br`- / `：br`-Zeilenumbrüche**: `payer_br_fix`-Regel in `docs/.vitepress/config.mjs` (und `qa_viewer.html`-Fallback) rendert verbleibende `:br`- und Vollbreiten-`：br`-Marker direkt vor Buchstaben (z. B. `:brjuhu`, `:brMaskulinum`) sowie außerhalb von Tabellen zuverlässig als `<br>`.

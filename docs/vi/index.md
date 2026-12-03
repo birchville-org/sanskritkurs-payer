@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Khóa học Sanskrit"
   text: "Một khóa học toàn diện"
-  tagline: "của Alois Payer (Thư viện Global Village của Tüpfli)"
+  tagline: "của Alois Payer"
   actions:
     - theme: brand
       text: "Bắt đầu khóa học"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Khóa học Sanskrit** của Alois Payer là một khóa học toàn diện, có cơ sở khoa học vững chắc để học ngôn ngữ Sanskrit và chữ viết Devanāgarī. Bản xuất bản kỹ thuật số này cung cấp toàn bộ khóa học trong một môi trường đọc hiện đại, đa ngôn ngữ và có thể tìm kiếm.
 
-Các ngôn ngữ đã được dịch hoàn toàn tự động từ tiếng Đức bằng sự trợ giúp của AI (Qwen3.6-32B). Các báo cáo về lỗi dịch thuật rất được hoan nghênh.
+Các ngôn ngữ đã được dịch hoàn toàn tự động từ tiếng Đức với sự trợ giúp của AI chạy cục bộ (Qwen3.6-35B-A3B-4bit). Các báo cáo về lỗi dịch thuật rất được hoan nghênh.
 
 - **Nhận xét & Liên hệ**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **Wiki & Kiến trúc dành cho nhà phát triển**: [GitHub Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Trình chỉnh sửa trực tuyến**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Phiên bản hiện tại**: v2.0.1
+- **Phiên bản hiện tại**: v2.0.2
 :::

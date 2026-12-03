@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Curs de sanscrită"
   text: "Un curs complet"
-  tagline: "de Alois Payer (Biblioteca Global Village a lui Tüpfli)"
+  tagline: "de Alois Payer"
   actions:
     - theme: brand
       text: "Începeți cursul"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Cursul de Sanscrită** al lui Alois Payer este un curs cuprinzător, fundamentat științific, pentru învățarea limbii sanscrite și a scrierii Devanāgarī. Această ediție digitală pune la dispoziție întregul curs într-un mediu de lectură modern, multilingv și căutabil.
 
-Limbile au fost traduse complet automat din germană cu ajutorul unei cascate de inteligență artificială în mai multe etape. Sesizările privind erorile de traducere sunt foarte binevenite.
+Limbile au fost traduse complet automat din germană cu ajutorul unei inteligențe artificiale rulate local (Qwen3.6-35B-A3B-4bit). Sesizările privind erorile de traducere sunt foarte binevenite.
 
 - **Contact și contribuție**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versiune curentă**: v2.0.1
+- **Versiune curentă**: v2.0.2
 :::

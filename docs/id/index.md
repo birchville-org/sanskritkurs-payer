@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Kursus Sanskerta"
   text: "Sebuah kursus lengkap"
-  tagline: "oleh Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "oleh Alois Payer"
   actions:
     - theme: brand
       text: "Mulai Kursus"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Kurs Sanskerta** karya Alois Payer adalah kursus komprehensif dan berbasis ilmiah untuk mempelajari bahasa Sanskerta dan aksara Devanāgarī. Edisi digital ini menyajikan seluruh kursus dalam lingkungan baca modern, multibahasa, dan dapat dicari.
 
-Bahasa-bahasa telah diterjemahkan sepenuhnya secara otomatis dari bahasa Jerman dengan bantuan kaskade AI bertingkat. Laporan mengenai kesalahan terjemahan sangat diterima.
+Bahasa-bahasa ini telah diterjemahkan sepenuhnya secara otomatis dari bahasa Jerman dengan bantuan AI yang dijalankan secara lokal (Qwen3.6-35B-A3B-4bit). Laporan mengenai kesalahan terjemahan sangat diterima.
 
 - **Kontak & Kontribusi**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki Proyek](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versi Saat Ini**: v2.0.1
+- **Versi Saat Ini**: v2.0.2
 :::

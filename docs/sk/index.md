@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskritský kurz"
   text: "Kompletný vzdelávací kurz"
-  tagline: "od Aloisa Payera (Tüpfliho knižnica Global Village)"
+  tagline: "od Aloisa Payera"
   actions:
     - theme: brand
       text: "Spustiť kurz"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Sanskritský kurz** od Aloisa Payera je komplexný, vedecky podložený vzdelávací program na osvojenie si sanskrtu a písma Devanāgarī. Táto digitálna verzia poskytuje celý kurz v modernej, viacjazyčnej a prehľadávateľnej čítacom prostredí.
 
-Jazyky boli úplne automaticky preložené z nemčiny pomocou viacstupňovej kaskády umelej inteligencie. Správy týkajúce sa prekladových chýb sú veľmi vítané.
+Jazyky boli úplne automaticky preložené z nemčiny pomocou lokálne prevádzkovanej umelej inteligencie (Qwen3.6-35B-A3B-4bit). Správy týkajúce sa prekladových chýb sú veľmi vítané.
 
 - **Kontakt & spolupráca**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online editor**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Aktuálna verzia**: v2.0.1
+- **Aktuálna verzia**: v2.0.2
 :::

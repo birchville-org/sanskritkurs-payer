@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Sanskrit-kurssi"
   text: "Täydellinen oppimäärä"
-  tagline: "kirjoittanut Alois Payer (Tüpfli's Global Village Library)"
+  tagline: "kirjoittanut Alois Payer"
   actions:
     - theme: brand
       text: "Aloita kurssi"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 Alois Payerin **sanskritinkurssi** on kattava, tieteellisesti perusteltu koulutusohjelma sanskritin kielen ja devanāgarī-kirjoituksen oppimiseksi. Tämä digitaalinen julkaisu tarjoaa koko kurssin nykyaikaisessa, monikielisessä ja haettavassa lukuympäristössä.
 
-Kielet on käännetty saksasta täysin automaattisesti monivaiheisen tekoälykaskadin avulla. Ilmoitukset käännösvirheistä ovat erittäin tervetulleita.
+Kielet on käännetty saksasta täysin automaattisesti paikallisesti ajettavan tekoälyn (Qwen3.6-35B-A3B-4bit) avulla. Ilmoitukset käännösvirheistä ovat erittäin tervetulleita.
 
 - **Yhteystiedot & Osallistuminen**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Verkkoeditori**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Nykyinen versio**: v2.0.1
+- **Nykyinen versio**: v2.0.2
 :::

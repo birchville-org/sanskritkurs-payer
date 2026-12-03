@@ -8,6 +8,17 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 2.0.2 (December 2026)
+
+**Focus:** *Landing Page Tagline & Local AI Model Notice Parity (47 Locales)*
+
+### ✨ Updates
+- **Datenintegrität & Kernfunktionen**:
+  - **Hero-Tagline-Bereinigung**: Klammerausdruck `(Tüpfli's Global Village Library)` bzw. seine lokalisierten Entsprechungen aus `tagline` aller 47 `docs/**/index.md`-Startseiten (18 aktive + 29 archivierte Sprachen) entfernt.
+  - **Lokaler KI-Hinweis**: Übersetzungshinweis in allen 47 Startseiten konsistent auf die lokal betriebene KI (`Qwen3.6-35B-A3B-4bit`) aktualisiert.
+
+---
+
 ## 🚀 Version 2.0.1 (November 2026)
 
 **Focus:** *`:br` / `：br` Rendering Fix, Dual-Pane Dark Mode & YAGNI Cleanup*

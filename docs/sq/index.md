@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Kursi Sanskritisht"
   text: "Një kurs i plotë mësimor"
-  tagline: "nga Alois Payer (Biblioteka Global Village e Tüpfli's)"
+  tagline: "nga Alois Payer"
   actions:
     - theme: brand
       text: "Nis Kursin"
@@ -26,10 +26,10 @@ features:
 ::: note-box
 **Kurset i sanskritisht** nga Alois Payer është një kurs gjithëpërfshirës, i bazuar shkencërisht për mësimin e gjuhës sanskrite dhe shkrimit Devanāgarī. Ky botim dixhital e ofron të gjithë kurset në një mjedis leximi modern, shumëgjuhësh dhe të kërkueshëm.
 
-Gjuhët janë përkthyer plotësisht automatikisht nga gjermanishtja duke ndihmuar nga një kaskadë shumëstufen e inteligjencës artificiale. Raportimet për gabime përkthimi janë shumë të mirëpritura.
+Gjuhët janë përkthyer plotësisht automatikisht nga gjermanishtja me ndihmën e një inteligjence artificiale të ekzekutuar lokalisht (Qwen3.6-35B-A3B-4bit). Raportimet për gabime përkthimi janë shumë të mirëpritura.
 
 - **Kontakt & Kontribut**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki e Projektit](https://birchville-org.github.io/sanskritkurs-payer)
 - **Redaktori online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versioni aktual**: v2.0.1
+- **Versioni aktual**: v2.0.2
 :::
