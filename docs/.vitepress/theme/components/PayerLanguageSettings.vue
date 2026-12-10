@@ -5,14 +5,18 @@
       <p class="settings-hint">{{ t.hint }}</p>
     </div>
 
-    <div class="settings-group">
-      <h3 class="locale-group-title">{{ t.activeLanguages || 'Aktive Sprachen' }}</h3>
+    <div class="settings-group curated-languages-group">
+      <h3 class="locale-group-title">{{ t.curatedLanguages }}</h3>
       <div class="locale-grid">
-        <label 
-          v-for="locale in ALL_LOCALES.filter(l => selected.includes(l))" 
-          :key="locale" 
+        <label
+          v-for="locale in curatedLocales"
+          :key="locale"
           class="locale-item"
-          :class="{ 'is-disabled': locale === currentLocale }"
+          :class="{
+            'is-disabled': locale === currentLocale,
+            'is-selected': selected.includes(locale),
+            'unselected-item': !selected.includes(locale)
+          }"
         >
           <input
             type="checkbox"
@@ -30,24 +34,54 @@
       </div>
     </div>
 
-    <div class="settings-group" v-if="ALL_LOCALES.filter(l => !selected.includes(l)).length > 0">
-      <h3 class="locale-group-title">{{ t.availableLanguages || 'Weitere Sprachen hinzufügen' }}</h3>
+    <div class="settings-group auto-languages-group" v-if="autoTranslatedLocales.length > 0">
+      <h3 class="locale-group-title">{{ t.autoLanguages }}</h3>
+      <div class="auto-translate-warning" role="note">
+        <svg
+          class="traffic-sign-icon"
+          viewBox="0 0 36 32"
+          width="36"
+          height="32"
+          aria-hidden="true"
+        >
+          <path
+            d="M16.26 2.5a2 2 0 0 1 3.48 0l14 24.5A2 2 0 0 1 32 30H4a2 2 0 0 1-1.74-3Z"
+            fill="#fffdf7"
+            stroke="#c81e1e"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+          <rect x="16.5" y="10" width="3" height="10" rx="1.2" fill="#111827" />
+          <circle cx="18" cy="24" r="1.75" fill="#111827" />
+        </svg>
+        <div class="auto-warning-body">
+          <div class="auto-warning-title">{{ t.autoWarningTitle }}</div>
+          <p class="auto-warning-text">{{ t.autoWarningText }}</p>
+        </div>
+      </div>
       <div class="locale-grid">
-        <label 
-          v-for="locale in ALL_LOCALES.filter(l => !selected.includes(l))" 
-          :key="locale" 
-          class="locale-item unselected-item"
+        <label
+          v-for="locale in autoTranslatedLocales"
+          :key="locale"
+          class="locale-item"
+          :class="{
+            'is-disabled': locale === currentLocale,
+            'is-selected': selected.includes(locale),
+            'unselected-item': !selected.includes(locale)
+          }"
         >
           <input
             type="checkbox"
             :value="locale"
             v-model="selected"
+            :disabled="locale === currentLocale"
             @change="save"
           />
           <span class="locale-name">
             {{ LOCALE_NAMES[locale] }}
           </span>
           <span class="locale-code">({{ locale }})</span>
+          <span v-if="locale === currentLocale" class="locale-current">{{ t.currentBadge }}</span>
         </label>
       </div>
     </div>
@@ -56,9 +90,9 @@
     <div class="settings-contact-notice">
       <span class="contact-notice-icon">✉️</span>
       <span class="contact-notice-text">
-        {{ t.contactPrefix || 'Für weitere Sprachen bitte' }}
+        {{ t.contactPrefix }}
         <a href="mailto:webmaster@birchville.org" class="contact-email-link">webmaster@birchville.org</a>
-        {{ t.contactSuffix || 'kontaktieren.' }}
+        {{ t.contactSuffix }}
       </span>
     </div>
 
@@ -85,7 +119,7 @@
     </div>
 
     <div class="settings-group install-section">
-      <h3 class="locale-group-title">{{ t.installSectionTitle || 'Offline-App & Installation' }}</h3>
+      <h3 class="locale-group-title">{{ t.installSectionTitle }}</h3>
       
       <div class="install-card">
         <!-- State 1: Installierbar -->
@@ -166,7 +200,6 @@ import {
 const selected = ref([])
 const currentLocale = ref('de')
 const saving = ref(false)
-const dirty = ref(false)
 const progressMessage = ref('')
 
 // Install-button state (reactive subscription to install-state.js)
@@ -175,25 +208,28 @@ const alreadyInstalled = ref(false)
 const installing = ref(false)
 const showInstallOverlay = ref(false)
 const installProgressPct = ref(0)
-const installProgressDetail = ref('Initialisiere…')
+const installProgressDetail = ref('')
 const installOverlayLocale = ref('')
 let unsubscribeInstall = null
 
 import { LOCALE_NAMES } from '../../languages.mjs'
 
-// Localized UI strings for all 14 languages. Settings page always renders in the
-// currently selected locale — never bilingual.
+const CURATED_LOCALES = ['de', 'en']
+const curatedLocales = computed(() => ALL_LOCALES.filter(l => CURATED_LOCALES.includes(l)))
+const autoTranslatedLocales = computed(() => ALL_LOCALES.filter(l => !CURATED_LOCALES.includes(l)))
+
+// Localized UI strings for all 18 active locales. Settings page always renders in
+// the currently selected locale — never bilingual.
 const LOCALE_TEXTS = {
   de: {
-    activeLanguages: 'Für Offline-Download ausgewählt',
-    availableLanguages: 'Weitere Sprachen zum Download',
+    curatedLanguages: 'Kuratierte Sprachen (Original & geprüft)',
+    autoLanguages: 'Automatisch übersetzte Sprachen (nicht kuratiert)',
+    autoWarningTitle: 'Hinweis: Nicht-kuratierte automatische Übersetzungen',
+    autoWarningText: 'Die folgenden Sprachversionen wurden automatisch übersetzt und sind nicht redaktionell kuratiert. Für verbindliche grammatikalische Inhalte und Zitate nutzen Sie bitte die deutsche Originalfassung (DE) oder die kuratierte englische Version (EN).',
     installSectionTitle: 'Offline-App & Installation',
     title: 'Einstellungen',
     hint: 'Wählen Sie die Sprachen aus, die Sie vollständig für die Offline-Nutzung herunterladen möchten. Ihre Auswahl wird sofort automatisch gespeichert.',
     currentBadge: 'aktuell',
-    saveBtn: 'Speichern',
-    saving: 'Arbeite...',
-    validationError: '',
     installing: 'App wird installiert…',
     installBtn: '📱 Web App installieren',
     installHint: 'Für vollständigen Offline-Betrieb auf Desktop oder Smartphone.',
@@ -206,15 +242,14 @@ const LOCALE_TEXTS = {
     contactSuffix: 'kontaktieren.',
   },
   en: {
-    activeLanguages: 'Selected for Offline Download',
-    availableLanguages: 'More languages to download',
+    curatedLanguages: 'Curated Languages (Original & Reviewed)',
+    autoLanguages: 'Automatically Translated Languages (Non-Curated)',
+    autoWarningTitle: 'Notice: Non-Curated Automatic Translations',
+    autoWarningText: 'The following language versions were translated automatically and are not editorially curated. For authoritative grammatical content and citations, please refer to the German original (DE) or the curated English version (EN).',
     installSectionTitle: 'Offline App & Installation',
     title: 'Settings',
     hint: 'Select the languages you want to fully download for offline use. Your selection is saved automatically.',
     currentBadge: 'current',
-    saveBtn: 'Save',
-    saving: 'Working...',
-    validationError: '',
     installing: 'Installing app…',
     installBtn: '📱 Install Web App',
     installHint: 'For full offline use on desktop or mobile.',
@@ -227,14 +262,13 @@ const LOCALE_TEXTS = {
     contactSuffix: '.',
   },
   it: {
-        activeLanguages: 'Lingue attive',
-    availableLanguages: 'Aggiungi altre lingue',
+    curatedLanguages: 'Lingue curate (originale e revisionata)',
+    autoLanguages: 'Lingue tradotte automaticamente (non curate)',
+    autoWarningTitle: 'Avviso: traduzioni automatiche non curate',
+    autoWarningText: 'Le seguenti versioni linguistiche sono state tradotte automaticamente e non sono curate editorialmente. Per contenuti grammaticali e citazioni autorevoli, fare riferimento all’originale tedesco (DE) o alla versione inglese curata (EN).',
     title: 'Impostazioni',
     hint: 'Seleziona le lingue da visualizzare nella navigazione e rendere disponibili offline.',
     currentBadge: 'attuale',
-    saveBtn: 'Salva',
-    saving: 'Lavoro...',
-    validationError: 'Deve essere selezionata almeno una lingua.',
     installing: 'Installazione app…',
     installBtn: '📱 Installa Web App',
     installHint: 'Per un utilizzo offline completo su desktop o smartphone.',
@@ -244,16 +278,14 @@ const LOCALE_TEXTS = {
     unavailableHint: 'Per installare la PWA: connessione HTTPS e browser moderno (Chrome, Edge, Safari 16.4+) necessari.',
     preparingApp: 'Preparazione app…',
   },
-
   ru: {
-        activeLanguages: 'Активные языки',
-    availableLanguages: 'Добавить другие языки',
+    curatedLanguages: 'Курируемые языки (оригинал и проверенная версия)',
+    autoLanguages: 'Языки с автоматическим переводом (без редакторской проверки)',
+    autoWarningTitle: 'Примечание: непроверенные автоматические переводы',
+    autoWarningText: 'Следующие языковые версии переведены автоматически и не проходят редакторскую проверку. Для точных грамматических сведений и цитат обращайтесь к немецкому оригиналу (DE) или проверенной английской версии (EN).',
     title: 'Настройки',
     hint: 'Выберите языки для отображения в навигации и использования в офлайн-режиме.',
     currentBadge: 'текущий',
-    saveBtn: 'Сохранить',
-    saving: 'Работаю...',
-    validationError: 'Должен быть выбран хотя бы один язык.',
     installing: 'Установка приложения…',
     installBtn: '📱 Установить Web App',
     installHint: 'Для полнофункциональной работы без интернета на настольном компьютере или смартфоне.',
@@ -264,14 +296,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'Подготовка приложения…',
   },
   uk: {
-        activeLanguages: 'Активні мови',
-    availableLanguages: 'Додати інші мови',
+    curatedLanguages: 'Куровані мови (оригінал і перевірена версія)',
+    autoLanguages: 'Автоматично перекладені мови (некуровані)',
+    autoWarningTitle: 'Примітка: некуровані автоматичні переклади',
+    autoWarningText: 'Наступні мовні версії перекладено автоматично без редакційної перевірки. Для точних граматичних матеріалів і цитат звертайтеся до німецького оригіналу (DE) або курованої англійської версії (EN).',
     title: 'Налаштування',
     hint: 'Виберіть мови, які мають відображатися у навігації та бути доступними офлайн.',
     currentBadge: 'поточна',
-    saveBtn: 'Зберегти',
-    saving: 'Працюю...',
-    validationError: 'Має бути вибрана принаймні одна мова.',
     installing: 'Встановлення додатку…',
     installBtn: '📱 Встановити Web App',
     installHint: 'Для повноцінного офлайн-використання на настільному комп’ютері або смартфоні.',
@@ -282,14 +313,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'Підготовка додатку…',
   },
   hi: {
-        activeLanguages: 'सक्रिय भाषाएँ',
-    availableLanguages: 'अन्य भाषाएँ जोड़ें',
+    curatedLanguages: 'संपादित भाषाएँ (मूल एवं समीक्षित)',
+    autoLanguages: 'स्वचालित रूप से अनूदित भाषाएँ (असमीक्षित)',
+    autoWarningTitle: 'सूचना: असमीक्षित स्वचालित अनुवाद',
+    autoWarningText: 'निम्नलिखित भाषा संस्करण स्वचालित रूप से अनूदित हैं और संपादकीय रूप से समीक्षित नहीं हैं। प्रामाणिक व्याकरणिक सामग्री और उद्धरणों के लिए कृपया जर्मन मूल (DE) या समीक्षित अंग्रेज़ी संस्करण (EN) देखें।',
     title: 'सेटिंग्स',
     hint: 'उन भाषाओं का चयन करें जो नेविगेशन में दिखें और ऑफ़लाइन उपलब्ध हों।',
     currentBadge: 'वर्तमान',
-    saveBtn: 'सहेजें',
-    saving: 'कार्य हो रहा है...',
-    validationError: 'कम से कम एक भाषा चुननी चाहिए।',
     installing: 'ऐप इंस्टॉल हो रहा है…',
     installBtn: '📱 वेब ऐप इंस्टॉल करें',
     installHint: 'डेस्कटॉप या स्मार्टफोन पर पूर्ण ऑफ़लाइन उपयोग के लिए।',
@@ -300,14 +330,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'ऐप तैयार हो रहा है…',
   },
   fr: {
-        activeLanguages: 'Langues actives',
-    availableLanguages: 'Ajouter d\'autres langues',
+    curatedLanguages: 'Langues validées (originale et révisée)',
+    autoLanguages: 'Langues traduites automatiquement (non révisées)',
+    autoWarningTitle: 'Avertissement : traductions automatiques non révisées',
+    autoWarningText: 'Les versions linguistiques suivantes ont été traduites automatiquement et ne font pas l’objet d’une révision éditoriale. Pour les contenus grammaticaux et citations de référence, veuillez consulter l’original allemand (DE) ou la version anglaise révisée (EN).',
     title: 'Paramètres',
     hint: 'Sélectionnez les langues à afficher dans la navigation et à rendre disponibles hors ligne.',
     currentBadge: 'actuelle',
-    saveBtn: 'Enregistrer',
-    saving: 'Traitement...',
-    validationError: 'Au moins une langue doit être sélectionnée.',
     installing: 'Installation de l’app…',
     installBtn: '📱 Installer la Web App',
     installHint: 'Pour une utilisation hors ligne complète sur ordinateur ou smartphone.',
@@ -318,14 +347,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'Préparation de l’app…',
   },
   es: {
-        activeLanguages: 'Idiomas activos',
-    availableLanguages: 'Añadir más idiomas',
+    curatedLanguages: 'Idiomas curados (original y revisado)',
+    autoLanguages: 'Idiomas traducidos automáticamente (no curados)',
+    autoWarningTitle: 'Aviso: traducciones automáticas no curadas',
+    autoWarningText: 'Las siguientes versiones lingüísticas se tradujeron automáticamente y no cuentan con revisión editorial. Para contenido gramatical y citas fidedignas, consulte el original alemán (DE) o la versión curada en inglés (EN).',
     title: 'Configuración',
     hint: 'Seleccione los idiomas que desea mostrar en la navegación y tener disponibles sin conexión.',
     currentBadge: 'actual',
-    saveBtn: 'Guardar',
-    saving: 'Trabajando...',
-    validationError: 'Debe seleccionar al menos un idioma.',
     installing: 'Instalando la app…',
     installBtn: '📱 Instalar Web App',
     installHint: 'Para uso sin conexión completo en escritorio o móvil.',
@@ -336,14 +364,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'Preparando la app…',
   },
   ta: {
-        activeLanguages: 'செயலிலுள்ள மொழிகள்',
-    availableLanguages: 'மேலும் மொழிகளைச் சேர்',
+    curatedLanguages: 'தொகுக்கப்பட்ட மொழிகள் (மூலம் மற்றும் சரிபார்க்கப்பட்டது)',
+    autoLanguages: 'தானியங்கி மொழிபெயர்ப்பு மொழிகள் (சரிபார்க்கப்படாதவை)',
+    autoWarningTitle: 'அறிவிப்பு: சரிபார்க்கப்படாத தானியங்கி மொழிபெயர்ப்புகள்',
+    autoWarningText: 'பின்வரும் மொழி பதிப்புகள் தானியங்கியாக மொழிபெயர்க்கப்பட்டவை மற்றும் ஆசிரியர் குழுவால் சரிபார்க்கப்படவில்லை. நம்பகமான இலக்கண உள்ளடக்கத்திற்கும் மேற்கோள்களுக்கும் ஜெர்மன் மூலப் பதிப்பு (DE) அல்லது சரிபார்க்கப்பட்ட ஆங்கிலப் பதிப்பைப் (EN) பார்க்கவும்.',
     title: 'அமைப்புகள்',
     hint: 'வழிசெலுத்தலில் தெரியும் மற்றும் ஆஃப்லைனில் கிடைக்கும் மொழிகளைத் தேர்ந்தெடுக்கவும்.',
     currentBadge: 'தற்போதைய',
-    saveBtn: 'சேமி',
-    saving: 'வேலை நடக்கிறது...',
-    validationError: 'குறைந்தது ஒரு மொழியைத் தேர்ந்தெடுக்க வேண்டும்.',
     installing: 'ஆப் நிறுவப்படுகிறது…',
     installBtn: '📱 வெப் ஆப் நிறுவு',
     installHint: 'டெஸ்க்டாப் அல்லது ஸ்மார்ட்போனில் முழு ஆஃப்லைன் பயன்பாட்டிற்கு.',
@@ -353,51 +380,14 @@ const LOCALE_TEXTS = {
     unavailableHint: 'PWA நிறுவலுக்கு: HTTPS இணைப்பு மற்றும் நவீன உலாவி (Chrome, Edge, Safari 16.4+) தேவை.',
     preparingApp: 'ஆப் தயாராகிறது…',
   },
-  pa: {
-        activeLanguages: 'ਸਰਗਰਮ ਭਾਸ਼ਾਵਾਂ',
-    availableLanguages: 'ਹੋਰ ਭਾਸ਼ਾਵਾਂ ਸ਼ਾਮਲ ਕਰੋ',
-    title: 'ਸੈਟਿੰਗਾਂ',
-    hint: 'ਉਹ ਭਾਸ਼ਾਵਾਂ ਚੁਣੋ ਜੋ ਨੈਵੀਗੇਸ਼ਨ ਵਿੱਚ ਦਿਖਾਈਆਂ ਜਾਣ ਅਤੇ ਆਫਲਾਈਨ ਉਪਲਬਧ ਹੋਣ।',
-    currentBadge: 'ਮੌਜੂਦਾ',
-    saveBtn: 'ਸੇਵ ਕਰੋ',
-    saving: 'ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ...',
-    validationError: 'ਘੱਟੋ-ਘੱਟ ਇੱਕ ਭਾਸ਼ਾ ਚੁਣੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।',
-    installing: 'ਐਪ ਇੰਸਟਾਲ ਹੋ ਰਿਹਾ ਹੈ…',
-    installBtn: '📱 ਵੈਬ ਐਪ ਇੰਸਟਾਲ ਕਰੋ',
-    installHint: 'ਡੈਸਕਟਾਪ ਜਾਂ ਸਮਾਰਟਫੋਨ ’ਤੇ ਪੂਰੀ ਆਫਲਾਈਨ ਵਰਤੋਂ ਲਈ।',
-    installedStatus: 'ਵੈਬ ਐਪ ਇੰਸਟਾਲ ਹੈ',
-    installedHint: 'ਐਪ ਸਟੈਂਡਅਲੋਨ ਐਪਲੀਕੇਸ਼ਨ ਵਜੋਂ ਚੱਲ ਰਿਹਾ ਹੈ।',
-    unavailableStatus: 'ਇੰਸਟਾਲੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ',
-    unavailableHint: 'PWA ਇੰਸਟਾਲੇਸ਼ਨ ਲਈ: HTTPS ਕਨੈਕਸ਼ਨ ਅਤੇ ਆਧੁਨਿਕ ਬਰਾਊਜ਼ਰ (Chrome, Edge, Safari 16.4+) ਲੋੜੀਂਦਾ ਹੈ।',
-    preparingApp: 'ਐਪ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ…',
-  },
-  la: {
-        activeLanguages: 'Linguae activae',
-    availableLanguages: 'Adde plures linguas',
-    title: 'Configurationes',
-    hint: 'Elige linguas quae in navigatione ostendantur et sine internet accessibiles sint.',
-    currentBadge: 'praesens',
-    saveBtn: 'Serva',
-    saving: 'Operatur...',
-    validationError: 'Saltem una lingua electa esse debet.',
-    installing: 'App installatur…',
-    installBtn: '📱 Web App installa',
-    installHint: 'Ad usum offline completum in desktop vel smartphone.',
-    installedStatus: 'Web App installata est',
-    installedHint: 'App tamquam applicatio autonoma currit.',
-    unavailableStatus: 'Installatio non praesto est',
-    unavailableHint: 'Ad PWA installationem: connexio HTTPS et navigator recens (Chrome, Edge, Safari 16.4+) requiruntur.',
-    preparingApp: 'App praeparatur…',
-  },
   rm: {
-        activeLanguages: 'Linguas activas',
-    availableLanguages: 'Agiuntar autras linguas',
+    curatedLanguages: 'Linguas curadas (original & examinà)',
+    autoLanguages: 'Linguas translatadas automaticamain (betg curadas)',
+    autoWarningTitle: 'Avis: translaziuns automaticas betg curadas',
+    autoWarningText: 'Las suandantas versiuns linguisticas èn vegnidas translatadas automaticamain e n’èn betg curadas redacziunalmain. Per cuntegns gramaticals e citats liants utilisai per plaschair la versiun originala tudestga (DE) u la versiun englaisa curada (EN).',
     title: 'Parameters',
     hint: 'Tscherna las linguas che duain esser visiblas en la navigaziun e disponiblas offline.',
     currentBadge: 'actuala',
-    saveBtn: 'Memorisar',
-    saving: 'Lavurar...',
-    validationError: 'Almain ina lingua sto esser tschernida.',
     installing: 'Installar l’app…',
     installBtn: '📱 Installar la Web App',
     installHint: 'Per diever offline cumplein sin desktop u smartphone.',
@@ -407,33 +397,14 @@ const LOCALE_TEXTS = {
     unavailableHint: 'Per installaziun PWA: connex HTTPS e navigatur modern (Chrome, Edge, Safari 16.4+) necessaris.',
     preparingApp: 'Preparar l’app…',
   },
-  ro: {
-        activeLanguages: 'Limbi active',
-    availableLanguages: 'Adăugați alte limbi',
-    title: 'Setări',
-    hint: 'Selectați limbile care să apară în navigare și să fie disponibile offline.',
-    currentBadge: 'curentă',
-    saveBtn: 'Salvează',
-    saving: 'Se lucrează...',
-    validationError: 'Trebuie selectată cel puțin o limbă.',
-    installing: 'Se instalează aplicația…',
-    installBtn: '📱 Instalează Web App',
-    installHint: 'Pentru utilizare offline completă pe desktop sau smartphone.',
-    installedStatus: 'Web App este instalată',
-    installedHint: 'Aplicația rulează ca aplicație autonomă.',
-    unavailableStatus: 'Instalarea nu este disponibilă',
-    unavailableHint: 'Pentru instalare PWA: conexiune HTTPS și browser modern (Chrome, Edge, Safari 16.4+) necesare.',
-    preparingApp: 'Se pregătește aplicația…',
-  },
   id: {
-    activeLanguages: 'Bahasa Aktif',
-    availableLanguages: 'Tambahkan bahasa',
+    curatedLanguages: 'Bahasa Terkurasi (Asli & Ditinjau)',
+    autoLanguages: 'Bahasa Terjemahan Otomatis (Tidak Terkurasi)',
+    autoWarningTitle: 'Peringatan: Terjemahan Otomatis Tidak Terkurasi',
+    autoWarningText: 'Versi bahasa berikut diterjemahkan secara otomatis dan tidak dikurasi secara editorial. Untuk materi tata bahasa dan kutipan yang akurat, harap rujuk versi asli Jerman (DE) atau versi Inggris terkurasi (EN).',
     title: 'Pengaturan',
     hint: 'Pilih bahasa yang akan ditampilkan dalam navigasi dan tersedia offline.',
     currentBadge: 'saat ini',
-    saveBtn: 'Simpan',
-    saving: 'Menyimpan...',
-    validationError: 'Pilih minimal satu bahasa.',
     installing: 'Menginstal aplikasi…',
     installBtn: '📱 Instal Aplikasi Web',
     installHint: 'Untuk penggunaan offline penuh di desktop atau smartphone.',
@@ -444,14 +415,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'Menyiapkan aplikasi…',
   },
   he: {
-    activeLanguages: 'שפות פעילות',
-    availableLanguages: 'הוסף שפות נוספות',
+    curatedLanguages: 'שפות ערוכות (מקור וגרסה מבוקרת)',
+    autoLanguages: 'שפות בתרגום אוטומטי (לא ערוכות)',
+    autoWarningTitle: 'הערה: תרגומים אוטומטיים לא מבוקרים',
+    autoWarningText: 'גרסאות השפה הבאות תורגמו באופן אוטומטי ואינן ערוכות מערכתית. לתוכן דקדוקי ולציטוטים מוסמכים, אנא הסתמכו על המקור הגרמני (DE) או על הגרסה האנגלית הערוכה (EN).',
     title: 'הגדרות',
     hint: 'בחר את השפות שיוצגו בניווט ושיהיו זמינות במצב לא מקוון.',
     currentBadge: 'נוכחי',
-    saveBtn: 'שמור',
-    saving: 'שומר...',
-    validationError: 'יש לבחור לפחות שפה אחת.',
     installing: 'מתקין אפליקציה...',
     installBtn: '📱 התקן אפליקציית רשת',
     installHint: 'לשימוש מלא במצב לא מקוון במחשב או בסמארטפון.',
@@ -462,14 +432,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'מכין אפליקציה...',
   },
   te: {
-    activeLanguages: 'క్రియాశీల భాషలు',
-    availableLanguages: 'మరిన్ని భాషలను జోడించండి',
+    curatedLanguages: 'సమీక్షించబడిన భాషలు (మూలం & పరిశీలించబడినవి)',
+    autoLanguages: 'స్వయంచాలకంగా అనువదించబడిన భాషలు (సమీక్షించబడనివి)',
+    autoWarningTitle: 'గమనిక: సమీక్షించబడని స్వయంచాలక అనువాదాలు',
+    autoWarningText: 'ఈ క్రింది భాషా వెర్షన్‌లు స్వయంచాలకంగా అనువదించబడ్డాయి మరియు సంపాదకీయంగా సమీక్షించబడలేదు. ప్రామాణిక వ్యాకరణ విషయాలు మరియు ఉల్లేఖనాల కోసం దయచేసి జర్మన్ మూల పాఠ్యం (DE) లేదా సమీక్షించబడిన ఆంగ్ల వెర్షన్ (EN) చూడండి.',
     title: 'సెట్టింగ్‌లు',
     hint: 'నావిగేషన్‌లో చూపించడానికి మరియు ఆఫ్‌లైన్‌లో అందుబాటులో ఉంచడానికి భాషలను ఎంచుకోండి.',
     currentBadge: 'ప్రస్తుత',
-    saveBtn: 'భద్రపరచు',
-    saving: 'సేవ్ చేస్తోంది...',
-    validationError: 'కనీసం ఒక భాషను ఎంచుకోవాలి.',
     installing: 'యాప్ ఇన్‌స్టాల్ అవుతోంది…',
     installBtn: '📱 వెబ్ యాప్‌ను ఇన్‌స్టాల్ చేయండి',
     installHint: 'డెస్క్‌టాప్ లేదా స్మార్ట్‌ఫోన్‌లో పూర్తి ఆఫ్‌లైన్ ఉపయోగం కోసం.',
@@ -480,14 +449,13 @@ const LOCALE_TEXTS = {
     preparingApp: 'యాప్ సిద్ధమవుతోంది…',
   },
   cs: {
-    activeLanguages: 'Aktivní jazyky',
-    availableLanguages: 'Přidat další jazyky',
+    curatedLanguages: 'Kurované jazyky (originál a revidovaná verze)',
+    autoLanguages: 'Automaticky přeložené jazyky (nekurované)',
+    autoWarningTitle: 'Upozornění: nekurované automatické překlady',
+    autoWarningText: 'Následující jazykové verze byly přeloženy automaticky a nejsou redakčně kurovány. Pro závazný gramatický obsah a citace prosím použijte německý originál (DE) nebo kurovanou anglickou verzi (EN).',
     title: 'Nastavení',
     hint: 'Vyberte jazyky, které se mají zobrazovat v navigaci a být dostupné offline.',
     currentBadge: 'aktuální',
-    saveBtn: 'Uložit',
-    saving: 'Ukládání...',
-    validationError: 'Musí být vybrán alespoň jeden jazyk.',
     installing: 'Aplikace se instaluje…',
     installBtn: '📱 Instalovat webovou aplikaci',
     installHint: 'Pro plné offline použití na počítači nebo chytrém telefonu.',
@@ -497,14 +465,98 @@ const LOCALE_TEXTS = {
     unavailableHint: 'Pro instalaci PWA: Vyžadováno připojení HTTPS a moderní prohlížeč.',
     preparingApp: 'Připravuje se aplikace…',
   },
+  el: {
+    curatedLanguages: 'Επιμελημένες γλώσσες (πρωτότυπο & ελεγμένο)',
+    autoLanguages: 'Αυτόματα μεταφρασμένες γλώσσες (μη επιμελημένες)',
+    autoWarningTitle: 'Επισήμανση: μη επιμελημένες αυτόματες μεταφράσεις',
+    autoWarningText: 'Οι παρακάτω γλωσσικές εκδόσεις μεταφράστηκαν αυτόματα και δεν έχουν επιμεληθεί εκδοτικά. Για έγκυρο γραμματικό περιεχόμενο και παραπομπές, ανατρέξτε στο γερμανικό πρωτότυπο (DE) ή στην επιμελημένη αγγλική έκδοση (EN).',
+    installSectionTitle: 'Εφαρμογή εκτός σύνδεσης & εγκατάσταση',
+    title: 'Ρυθμίσεις',
+    hint: 'Επιλέξτε τις γλώσσες που θέλετε να κατεβάσετε πλήρως για χρήση εκτός σύνδεσης. Η επιλογή σας αποθηκεύεται αυτόματα.',
+    currentBadge: 'τρέχουσα',
+    installing: 'Εγκατάσταση εφαρμογής…',
+    installBtn: '📱 Εγκατάσταση Web App',
+    installHint: 'Για πλήρη χρήση εκτός σύνδεσης σε υπολογιστή ή smartphone.',
+    installedStatus: 'Το Web App είναι εγκατεστημένο',
+    installedHint: 'Η εφαρμογή εκτελείται ως αυτόνομη εφαρμογή.',
+    unavailableStatus: 'Η εγκατάσταση δεν είναι διαθέσιμη',
+    unavailableHint: 'Για εγκατάσταση PWA: απαιτείται σύνδεση HTTPS και σύγχρονο πρόγραμμα περιήγησης (Chrome, Edge, Safari 16.4+).',
+    preparingApp: 'Προετοιμασία εφαρμογής…',
+    contactPrefix: 'Για επιπλέον γλώσσες, επικοινωνήστε με',
+    contactSuffix: '.',
+  },
+  ar: {
+    curatedLanguages: 'اللغات المحرَّرة (الأصل والمراجعة)',
+    autoLanguages: 'اللغات المترجمة آلياً (غير مراجعة)',
+    autoWarningTitle: 'تنبيه: ترجمات آلية غير مراجعة',
+    autoWarningText: 'تمت ترجمة النسخ اللغوية التالية آلياً ولم تخضع لمراجعة تحريرية. للاطلاع على المحتوى النحوي والاقتباسات المعتمدة، يرجى الرجوع إلى الأصل الألماني (DE) أو النسخة الإنجليزية المراجعة (EN).',
+    installSectionTitle: 'تطبيق دون اتصال والتثبيت',
+    title: 'الإعدادات',
+    hint: 'اختر اللغات التي تريد تنزيلها بالكامل للاستخدام دون اتصال بالإنترنت. يتم حفظ اختيارك تلقائياً.',
+    currentBadge: 'الحالية',
+    installing: 'جارٍ تثبيت التطبيق…',
+    installBtn: '📱 تثبيت تطبيق الويب',
+    installHint: 'للاستخدام الكامل دون اتصال على الحاسوب أو الهاتف الذكي.',
+    installedStatus: 'تطبيق الويب مثبت',
+    installedHint: 'يعمل التطبيق كتطبيق مستقل.',
+    unavailableStatus: 'التثبيت غير متاح',
+    unavailableHint: 'لتثبيت PWA: يلزم اتصال HTTPS ومتصفح حديث (Chrome, Edge, Safari 16.4+).',
+    preparingApp: 'جارٍ تجهيز التطبيق…',
+    contactPrefix: 'لمزيد من اللغات، يرجى التواصل عبر',
+    contactSuffix: '.',
+  },
+  'zh-CN': {
+    curatedLanguages: '校订语言（德语原版与校订版）',
+    autoLanguages: '自动翻译语言（未校订）',
+    autoWarningTitle: '提示：未经人工校订的自动翻译',
+    autoWarningText: '以下语言版本由机器自动翻译生成，未经编辑校订。如需权威语法内容与引文，请参阅德语原版（DE）或经过校订的英语版本（EN）。',
+    installSectionTitle: '离线应用与安装',
+    title: '设置',
+    hint: '选择要完整下载以供离线使用的语言。您的选择会自动保存。',
+    currentBadge: '当前',
+    installing: '正在安装应用…',
+    installBtn: '📱 安装 Web 应用',
+    installHint: '适用于在桌面或手机上完全离线使用。',
+    installedStatus: 'Web 应用已安装',
+    installedHint: '应用正在作为独立应用程序运行。',
+    unavailableStatus: '无法安装',
+    unavailableHint: '安装 PWA 需要 HTTPS 连接和现代浏览器（Chrome、Edge、Safari 16.4+）。',
+    preparingApp: '正在准备应用…',
+    contactPrefix: '如需其他语言，请联系',
+    contactSuffix: '。',
+  },
+  zh: {
+    curatedLanguages: '校訂語言（德語原版與校訂版）',
+    autoLanguages: '自動翻譯語言（未校訂）',
+    autoWarningTitle: '提示：未經人工校訂的自動翻譯',
+    autoWarningText: '以下語言版本由機器自動翻譯產生，未經編輯校訂。如需權威語法內容與引文，請參閱德語原版（DE）或經過校訂的英語版本（EN）。',
+    installSectionTitle: '離線應用與安裝',
+    title: '設定',
+    hint: '選擇要完整下載以供離線使用的語言。您的選擇會自動儲存。',
+    currentBadge: '目前',
+    installing: '正在安裝應用…',
+    installBtn: '📱 安裝 Web 應用',
+    installHint: '適用於在桌面或手機上完全離線使用。',
+    installedStatus: 'Web 應用已安裝',
+    installedHint: '應用正在作為獨立應用程式運行。',
+    unavailableStatus: '無法安裝',
+    unavailableHint: '安裝 PWA 需要 HTTPS 連線與現代瀏覽器（Chrome、Edge、Safari 16.4+）。',
+    preparingApp: '正在準備應用…',
+    contactPrefix: '如需其他語言，請聯繫',
+    contactSuffix: '。',
+  },
 }
 
-// Computed helper — returns localized strings for the current locale, with German as fallback
-const t = computed(() => LOCALE_TEXTS[currentLocale.value] || LOCALE_TEXTS.de)
-
-function markDirty() {
-  dirty.value = true
-}
+// Computed helper — returns localized strings for the current locale, using English
+// as base fallback for non-German locales so German never leaks into other languages.
+const t = computed(() => {
+  const loc = currentLocale.value
+  if (loc === 'de') return LOCALE_TEXTS.de
+  return {
+    ...LOCALE_TEXTS.en,
+    ...(LOCALE_TEXTS[loc] || {}),
+  }
+})
 
 // Estimated size per language (~23 MB based on Phase 19 findings)
 // Used ONLY for automatic quota monitoring — never shown to user.
@@ -598,13 +650,14 @@ const SAVE_MSG = {
     error: (msg) => `⚠ Save error: ${msg}`,
     timeout: '⚠ Save aborted (timeout). Please reload the page.',
   },
-  // For the remaining locales we keep German as pragmatic fallback — 
-  // the save feedback is transient and the user's primary language (settings titles etc.) is localized.
+  // For the remaining locales we keep English as fallback —
+  // the save feedback is transient and settings UI labels are localized.
 }
 
 function msg(key, ...args) {
-  const loc = SAVE_MSG[currentLocale.value] || SAVE_MSG.de
-  const fn = loc[key] ?? SAVE_MSG.de[key]
+  const fallback = currentLocale.value === 'de' ? SAVE_MSG.de : SAVE_MSG.en
+  const loc = SAVE_MSG[currentLocale.value] || fallback
+  const fn = loc[key] ?? fallback[key]
   return typeof fn === 'function' ? fn(...args) : fn
 }
 
@@ -635,18 +688,16 @@ async function save() {
       console.error('[Settings] setActiveLocales threw:', err)
     }
     
-    dirty.value = false
-    
     const hasSW = !!navigator.serviceWorker?.controller
     
     if (addedLocales.length > 0) {
       if (!hasSW) {
-        progressMessage.value = `ℹ ${msg('summarySaved')(currentLocale.value === 'de' ? 'gespeichert' : 'saved')}${msg('offlineUnavailable')}`
+        progressMessage.value = `ℹ ${msg('summarySaved', currentLocale.value === 'de' ? 'gespeichert' : 'saved')}${msg('offlineUnavailable')}`
         for (const locale of addedLocales) {
           localeStatus.value = { ...localeStatus.value, [locale]: 'skipped' }
         }
       } else {
-        progressMessage.value = msg('downloading')(0, addedLocales.length)
+        progressMessage.value = msg('downloading', 0, addedLocales.length)
         
         for (let i = 0; i < addedLocales.length; i++) {
           const locale = addedLocales[i]
@@ -658,8 +709,8 @@ async function save() {
           
           const doneCount = i + 1
           progressMessage.value = result
-            ? msg('cached')(LOCALE_NAMES[locale], result.cached, result.total, doneCount, addedLocales.length)
-            : msg('failed')(LOCALE_NAMES[locale], doneCount, addedLocales.length)
+            ? msg('cached', LOCALE_NAMES[locale], result.cached, result.total, doneCount, addedLocales.length)
+            : msg('failed', LOCALE_NAMES[locale], doneCount, addedLocales.length)
         }
       }
     }
@@ -669,18 +720,18 @@ async function save() {
     }
     
     const summaryParts = []
-    if (addedLocales.length > 0) summaryParts.push(msg('summaryAdded')(addedLocales.length))
-    if (removedLocales.length > 0) summaryParts.push(msg('summaryRemoved')(removedLocales.length))
+    if (addedLocales.length > 0) summaryParts.push(msg('summaryAdded', addedLocales.length))
+    if (removedLocales.length > 0) summaryParts.push(msg('summaryRemoved', removedLocales.length))
     if (summaryParts.length === 0) summaryParts.push(msg('summaryUnchanged'))
     
     if (!hasSW) {
-      progressMessage.value = msg('summaryNoCache')(summaryParts.join(', '))
+      progressMessage.value = msg('summaryNoCache', summaryParts.join(', '))
     } else {
-      progressMessage.value = msg('summarySaved')(summaryParts.join(', '))
+      progressMessage.value = msg('summarySaved', summaryParts.join(', '))
     }
   } catch (err) {
     console.error('[Settings] save() failed:', err)
-    progressMessage.value = msg('error')(err.message || err)
+    progressMessage.value = msg('error', err.message || err)
   } finally {
     clearTimeout(hardUnlockTimeout)
     saving.value = false
@@ -721,7 +772,7 @@ async function installApp() {
   installing.value = true
   showInstallOverlay.value = true
   installProgressPct.value = 0
-  installProgressDetail.value = 'Initialisiere…'
+  installProgressDetail.value = t.value.preparingApp
   installOverlayLocale.value = ''
   
   const swHandler = (event) => {
@@ -828,6 +879,10 @@ async function installApp() {
   border-radius: 4px;
   transition: background 200ms;
   user-select: none;
+}
+
+.locale-item.is-selected {
+  background: var(--vp-c-bg);
 }
 
 .locale-item:hover:not(.is-disabled) {
@@ -1073,10 +1128,7 @@ async function installApp() {
 .dark .install-btn:hover:not(:disabled) {
   background: #2a4a6c;
 }
-</style>
 
-<style scoped>
-/* Appended styles */
 .locale-group-title {
   font-size: 1.1rem;
   font-weight: 600;
@@ -1084,6 +1136,63 @@ async function installApp() {
   margin-bottom: 0.5rem;
   color: var(--vp-c-text-1);
 }
+
+.curated-languages-group .locale-group-title {
+  margin-top: 0.75rem;
+}
+
+.auto-languages-group {
+  border-top: 1px solid var(--vp-c-divider, #d8d2c6);
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+}
+
+.auto-languages-group .locale-group-title {
+  margin-top: 0;
+}
+
+.auto-translate-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  margin: 0.75rem 0 1rem;
+  border-radius: 6px;
+  background: rgba(180, 83, 9, 0.08);
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  border-left: 4px solid #c81e1e;
+}
+
+.dark .auto-translate-warning {
+  background: rgba(234, 179, 8, 0.1);
+  border-color: rgba(234, 179, 8, 0.35);
+  border-left-color: #ef4444;
+}
+
+.traffic-sign-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auto-warning-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.auto-warning-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--vp-c-text-1);
+  margin-bottom: 0.25rem;
+}
+
+.auto-warning-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
 .quality-warning {
   color: #eab308;
   font-size: 0.9em;

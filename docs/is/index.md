@@ -31,5 +31,5 @@ Tungumálin voru þýdd alveg sjálfvirkt úr þýsku með hjálp staðbundinnar
 - **Hafa samband og þátttaka**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki verkefnisins](https://birchville-org.github.io/sanskritkurs-payer)
 - **Netritill**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Núverandi útgáfa**: v2.0.2
+- **Núverandi útgáfa**: v2.1.0
 :::

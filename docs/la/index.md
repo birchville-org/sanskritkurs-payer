@@ -31,5 +31,5 @@ Linguae ope intellegentiae artificialis localiter operantis (Qwen3.6-35B-A3B-4bi
 - **Contactus & Participatio**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor interretialis**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versio Recens**: v2.0.2
+- **Versio Recens**: v2.1.0
 :::

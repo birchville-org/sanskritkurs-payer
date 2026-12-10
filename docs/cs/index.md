@@ -31,5 +31,5 @@ Jazyky byly plně automaticky přeloženy z němčiny pomocí lokálně provozov
 - **Kontakt a spolupráce**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projektové wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online editor**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Aktuální verze**: v2.0.2
+- **Aktuální verze**: v2.1.0
 :::

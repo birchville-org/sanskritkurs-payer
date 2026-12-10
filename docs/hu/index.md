@@ -31,5 +31,5 @@ A nyelveket egy helyben futtatott mesterséges intelligencia (Qwen3.6-35B-A3B-4b
 - **Kapcsolat & Közreműködés**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projekt Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online szerkesztő**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Jelenlegi verzió**: v2.0.2
+- **Jelenlegi verzió**: v2.1.0
 :::

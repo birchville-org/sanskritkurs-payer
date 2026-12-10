@@ -9,6 +9,7 @@ import PayerDocFooter from './components/PayerDocFooter.vue'
 import PayerTopicIndex from './components/PayerTopicIndex.vue'
 import PayerRelatedLessons from './components/PayerRelatedLessons.vue'
 import PayerWideToggle from './components/PayerWideToggle.vue'
+import PayerPwaBack from './components/PayerPwaBack.vue'
 import PayerLanguageSettings from './components/PayerLanguageSettings.vue'
 import PayerOfflineIndicator from './components/PayerOfflineIndicator.vue'
 import PayerNotFound from './components/PayerNotFound.vue'
@@ -184,6 +185,7 @@ export default {
   Layout: () => h(DefaultTheme.Layout, null, {
     'doc-before': () => h(PayerOfflineIndicator),
     'doc-footer-before': () => h(PayerDocFooter),
+    'nav-bar-content-before': () => h(PayerPwaBack),
     'nav-bar-content-after': () => h(PayerWideToggle),
     'layout-bottom': () => h(PayerMwPopup)
   }),

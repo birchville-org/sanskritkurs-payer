@@ -31,5 +31,5 @@ Os idiomas foram traduzidos de forma totalmente automática a partir do alemão 
 - **Contato e Contribuição**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki do Projeto](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versão atual**: v2.0.2
+- **Versão atual**: v2.1.0
 :::

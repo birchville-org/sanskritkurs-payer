@@ -31,5 +31,5 @@ Bahasa-bahasa ini telah diterjemahkan sepenuhnya secara otomatis dari bahasa Jer
 - **Kontak & Kontribusi**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Wiki Proyek](https://birchville-org.github.io/sanskritkurs-payer)
 - **Editor online**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Versi Saat Ini**: v2.0.2
+- **Versi Saat Ini**: v2.1.0
 :::

@@ -31,5 +31,5 @@ Språken har översatts helt automatiskt från tyska med hjälp av en lokalt kö
 - **Kontakt och medverkan**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projekt-wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online-redigerare**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Aktuell version**: v2.0.2
+- **Aktuell version**: v2.1.0
 :::

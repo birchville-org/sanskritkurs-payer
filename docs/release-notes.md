@@ -8,6 +8,20 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 2.1.0 (December 2026)
+
+**Focus:** *PWA Back Navigation, Curated vs. Auto-Translated Language Settings & Save Feedback Fix*
+
+### ✨ Features & Highlights
+- **PWA-Navigation & UI**:
+  - **Zurück-Schaltfläche im Standalone-Modus**: `PayerPwaBack.vue`, `pwa-nav.js` und Integration über `nav-bar-content-before` in `index.mjs` ermöglichen im installierten PWA-Modus die Navigation zur vorherigen Seite (Navigation API inkl. `sessionStorage`-Fallback für Safari/WebKit sowie RTL-Pfeilspiegelung).
+  - **Zweigeteilte Sprachauswahl (`PayerLanguageSettings.vue`)**: Trennt kuratierte Sprachen (`DE`, `EN`) von automatisch übersetzten, nicht-kuratierten Sprachen mit Verkehrsschild-Warnhinweis und vollständiger Lokalisierung über alle 18 aktiven Sprachen (EN-Fallback für Nicht-DE-Sprachen).
+- **Stabilität & Offline-Caching**:
+  - **Prefetch-Meldungen korrigiert**: Doppelaufruf von Funktions-Meldungen in `save()` (`PayerLanguageSettings.vue`) behoben.
+  - **Einheitliche Standalone-Erkennung & Service Worker**: `install-state.js` nutzt `isPwaStandalone()`; `CACHE_VERSION` in `docs/public/sw.js` auf `payer-v20-r3` erhöht.
+
+---
+
 ## 🚀 Version 2.0.2 (December 2026)
 
 **Focus:** *Landing Page Tagline & Local AI Model Notice Parity (47 Locales)*

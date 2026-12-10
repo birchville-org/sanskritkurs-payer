@@ -9,7 +9,7 @@ title: "Ρυθμίσεις"
 </ClientOnly>
 
 ::: note-box  Informationen & Version
-**Τρέχουσα έκδοση**: `v2.0.2`
-**Σημειώσεις έκδοσης & Ιστορικό αλλαγών**: [Τι νέο υπάρχει στην v2.0.2;](/grc/release-notes)
+**Τρέχουσα έκδοση**: `v2.1.0`
+**Σημειώσεις έκδοσης & Ιστορικό αλλαγών**: [Τι νέο υπάρχει στην v2.1.0;](/grc/release-notes)
 **Πηγαίος κώδικας & Αποθετήριο**: [Αποθετήριο GitHub](https://github.com/birchville-org/sanskritkurs-payer)
 :::

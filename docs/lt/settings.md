@@ -9,7 +9,7 @@ title: "Nustatymai"
 </ClientOnly>
 
 ::: note-box  Informationen & Version
-**Dabartinė versija**: `v2.0.2`
-**Leidimo pastabos ir pakeitimų žurnalas**: [Kas naujo v2.0.2?](/lt/release-notes)
+**Dabartinė versija**: `v2.1.0`
+**Leidimo pastabos ir pakeitimų žurnalas**: [Kas naujo v2.1.0?](/lt/release-notes)
 **Šaltinio kodas ir saugykla**: [GitHub saugykla](https://github.com/birchville-org/sanskritkurs-payer)
 :::

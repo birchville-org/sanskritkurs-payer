@@ -31,5 +31,5 @@ Jeziki so bili s pomočjo lokalno delujoče umetne inteligence (Qwen3.6-35B-A3B-
 - **Kontakt in sodelovanje**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projekt Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Spletni urejevalnik**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Trenutna verzija**: v2.0.2
+- **Trenutna verzija**: v2.1.0
 :::

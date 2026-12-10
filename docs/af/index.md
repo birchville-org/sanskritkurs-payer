@@ -31,5 +31,5 @@ Die tale is met behulp van 'n plaaslik bedryfde KI (Qwen3.6-35B-A3B-4bit) volled
 - **Kontak & Samewerking**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Projek-Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Aanlyn-redigeerder**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Huidige weergawe**: v2.0.2
+- **Huidige weergawe**: v2.1.0
 :::

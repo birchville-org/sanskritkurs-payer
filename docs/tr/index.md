@@ -31,5 +31,5 @@ Diller, yerel olarak çalıştırılan bir yapay zeka (Qwen3.6-35B-A3B-4bit) yar
 - **İletişim & Katılım**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Proje Viki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Çevrimiçi Düzenleyici**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Güncel Sürüm**: v2.0.2
+- **Güncel Sürüm**: v2.1.0
 :::

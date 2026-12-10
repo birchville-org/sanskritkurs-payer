@@ -29,5 +29,5 @@ Die Sprachen wurden mit Hilfe einer lokal betriebenen KI (Qwen3.6-35B-A3B-4bit) 
 - **Bemerkungen & Kontakt**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **Open-Source-Editor Zentauri**: Standalone Markdown-Editor auf [GitHub](https://github.com/birchville-org/zentauri)
 - **Entwickler-Wiki & Architektur**: [GitHub Project Wiki](https://github.com/birchville-org/sanskritkurs-payer/wiki)
-- **Aktuelle Version**: v2.0.2
+- **Aktuelle Version**: v2.1.0
 :::

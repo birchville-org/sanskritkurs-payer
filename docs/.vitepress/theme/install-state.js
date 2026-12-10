@@ -13,6 +13,8 @@
  *   5. Browser fires `appinstalled` → we clear state automatically.
  */
 
+import { isPwaStandalone } from './pwa-nav.js'
+
 // Reactive-like state (module-private, exposed via getters)
 let deferredPrompt = null
 let installed = false
@@ -71,7 +73,7 @@ export function setupInstallCapture() {
   captureInitialized = true
 
   // Already installed (e.g. user opened the app from home screen / desktop)
-  if (window.matchMedia?.('(display-mode: standalone)').matches) {
+  if (isPwaStandalone(window)) {
     installed = true
   }
 

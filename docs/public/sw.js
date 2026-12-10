@@ -5,7 +5,7 @@
 
 // Cache Name with Version
 // Convention: payer-v{phase}-r{revision}
-const CACHE_VERSION = 'payer-v20-r2'
+const CACHE_VERSION = 'payer-v20-r3'
 const CACHE_NAME = `payer-cache-${CACHE_VERSION}`
 
 // Active locales — synced from client via postMessage.

@@ -8,7 +8,7 @@ title: Настройки
 </ClientOnly>
 
 ::: note-box  О программе и версия
-- **Текущая версия**: `v2.0.2`
-- **Release Notes & Changelog**: [What's new in v2.0.2?](/release-notes)
+- **Текущая версия**: `v2.1.0`
+- **Release Notes & Changelog**: [What's new in v2.1.0?](/release-notes)
 - **Исходный код и репозиторий**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
 :::

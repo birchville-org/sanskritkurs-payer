@@ -3,6 +3,18 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.1.0] - 2026-12-10
+### Hinzugefügt
+- **PWA-Zurück-Navigation**: `PayerPwaBack.vue`, `pwa-nav.js` und Slot-Integration (`nav-bar-content-before`) in `index.mjs` ermöglichen im Standalone-PWA-Modus (Navigation API sowie `sessionStorage`-Verlaufsstack-Fallback für Safari/WebKit) die Navigation auf die letzte Seite.
+
+### Geändert
+- **Sprachauswahl in den Einstellungen (`PayerLanguageSettings.vue`)**: Aufteilung in zwei Bereiche — Kuratierte Sprachen (`DE`, `EN`) sowie automatisch übersetzte, nicht-kuratierte Sprachen mit Verkehrsschild-Warnhinweis; einheitliche Lokalisierung aller 18 aktiven Sprachen inkl. EN-Fallback für Nicht-DE-Sprachen.
+- **Standalone-Erkennung (`install-state.js`)**: Nutzt einheitlich `isPwaStandalone()` aus `pwa-nav.js`.
+- **Service Worker (`docs/public/sw.js`)**: `CACHE_VERSION` auf `payer-v20-r3` erhöht.
+
+### Behoben
+- **Offline-Prefetch-Meldungen (`PayerLanguageSettings.vue`)**: Doppelaufruf von Funktions-Meldungen in `save()` korrigiert, sodass Offline-Prefetch und Fortschrittsmeldungen fehlerfrei laufen.
+
 ## [2.0.2] - 2026-12-03
 ### Geändert
 - **Startseiten-Tagline (47 Sprachen)**: Klammerausdruck `(Tüpfli's Global Village Library)` bzw. seine lokalisierten Entsprechungen aus dem Hero-`tagline` aller 47 `docs/**/index.md`-Dateien (18 aktive + 29 archivierte Sprachen) entfernt; Quellenhinweis im `impressum.md` bleibt unverändert.

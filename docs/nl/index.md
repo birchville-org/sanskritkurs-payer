@@ -31,5 +31,5 @@ De talen zijn volledig automatisch uit het Duits vertaald met behulp van een lok
 - **Contact & Bijdrage**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
 - **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
 - **Online-editor**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Huidige versie**: v2.0.2
+- **Huidige versie**: v2.1.0
 :::
