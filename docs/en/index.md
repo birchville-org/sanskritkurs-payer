@@ -14,8 +14,8 @@ hero:
       link: /en/grammatik
 
 features:
-  - title: "Global & Polyglot"
-    details: "Fully available in 20+ languages through an automated, multi-stage AI translation cascade."
+  - title: "Curated Bilingual Edition"
+    details: "Published in curated German (original) and English editions, with 45 additional languages archived as automatic translations awaiting native-speaker curation."
   - title: "Offline-First PWA"
     details: "The entire course (including the local search engine) is usable on all devices without an active internet connection."
   - title: "Scholarly Typography"
@@ -24,12 +24,12 @@ features:
 ---
 
 ::: note-box
-Alois Payer's **Sanskrit Course** is a comprehensive, scientifically grounded course for learning the Sanskrit language and Devanāgarī script. This digital edition presents the entire course in a modern, multilingual, and searchable reading environment.
+Alois Payer's **Sanskrit Course** is a comprehensive, scientifically grounded course for learning the Sanskrit language and Devanāgarī script. This digital edition publishes the curated **German (Original)** and **English (Reviewed)** versions.
 
-The languages were fully automatically translated from German with the help of a locally run AI (Qwen3.6-35B-A3B-4bit). Reports regarding translation errors are highly welcome.
+An additional **45 languages** are available in the repository as complete automatic translations (local AI `Qwen3.6-35B-A3B-4bit`), but are intentionally not published publicly because they are not yet maintained and reviewed by native-speaker specialists in Sanskrit studies. If you are a Sanskrit specialist with native proficiency in one of these languages and are interested in curating an edition, please contact [webmaster@birchville.cc](mailto:webmaster@birchville.cc).
 
-- **Contact & Contribution**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
-- **GitHub**: [Project Wiki](https://birchville-org.github.io/sanskritkurs-payer)
+- **Curation, Contact & Contribution**: [webmaster@birchville.cc](mailto:webmaster@birchville.cc)
+- **Archived Translations & Source Code**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
 - **Online Editor**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Current Version**: v2.1.0
+- **Current Version**: v3.0.0
 :::

@@ -8,6 +8,24 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 3.0.0 (December 2026)
+
+**Focus:** *Curated Bilingual Publishing (`DE` & `EN`), Archived 45 Auto-Translated Editions & PWA Forward Navigation*
+
+### ⚠️ Breaking Change — Kuratierte Publikation (`DE` & `EN`)
+- **Nur kuratierte Sprachen publiziert**: Ab Version 3.0.0 werden öffentlich ausschliesslich die kuratierten Ausgaben **Deutsch (`DE`, Original)** und **Englisch (`EN`, geprüft)** gebaut und ausgeliefert (`ACTIVE_LOCALES = ['de', 'en']`).
+- **45 weitere Sprachen archiviert**: Die weiteren 45 automatisch übersetzten Sprachfassungen bleiben vollständig im Repository unter `docs/<lang>/` archiviert, werden jedoch bewusst nicht öffentlich publiziert, solange sie noch nicht von Fachleuten mit entsprechender Muttersprache betreut und kuratiert werden.
+- **Call for Native-Speaker Curators:** *45 additional languages are available in the repository as automatic translations, but are not published publicly until they are reviewed and maintained by native-speaker Sanskrit specialists. If you are a qualified specialist interested in curating one of these language editions, please contact [webmaster@birchville.cc](mailto:webmaster@birchville.cc).*
+
+### ✨ Features & Updates
+- **PWA-Vorwärts- & Zurück-Navigation**: `PayerPwaBack.vue` und `pwa-nav.js` bieten im Standalone-Modus neben dem Zurück-Button auch einen Vorwärts-Button (`window.navigation` inkl. `sessionStorage`-Fallback für Safari/WebKit).
+- **Einstellungen & Archiv-Hinweis**: `PayerLanguageSettings.vue` trennt kuratierte Offline-Sprachen (`DE`, `EN`) vom Hinweisbanner (mit Verkehrsschild-Icon) auf die 45 archivierten Sprachen inkl. aufklappbarer Sprachliste und englischem Kuratoren-Aufruf (`webmaster@birchville.cc`).
+- **404-Migrations-Weiche**: `PayerNotFound.vue` erkennt Aufrufe auf archivierte Sprachpräfixe (z. B. `/fr/...`, `/it/...`), erklärt den Status und verlinkt direkt auf die entsprechende deutsche und englische Seite.
+- **Menü-Integration für Release Notes**: `Release Notes` (`/release-notes`) in `de.mjs` und `en.mjs` über das Top-Menü (`Impressum` / `Credits`) sowie die Sidebar (`Rechtliches` / `Legal`) verlinkt.
+- **Service Worker & Infrastruktur**: `CACHE_VERSION` auf `payer-v30-r1` erhöht (bereinigt veraltete v2.x-Sprachcaches); `config.mjs`, QA-Viewer und `bump_version.py`/`pre_push_check.py` auf `ACTIVE_LOCALES` ausgerichtet.
+
+---
+
 ## 🚀 Version 2.1.0 (December 2026)
 
 **Focus:** *PWA Back Navigation, Curated vs. Auto-Translated Language Settings & Save Feedback Fix*

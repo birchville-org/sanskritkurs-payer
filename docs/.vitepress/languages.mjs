@@ -10,10 +10,10 @@
 // - isiZulu (zu): Severe tokenizer penalty and low token throughput. Agglutinative nominal prefix morphology disrupts Sanskrit grammar structures.
 
 export const ACTIVE_LOCALES = [
-  'de', 'en', 'fr', 'it', 'rm', 'es', 'el', 'hi', 'ta', 'te', 'ar', 'he', 'ru', 'uk', 'cs', 'zh-CN', 'zh', 'id'
+  'de', 'en'
 ];
 
-export const DEFAULT_LOCALES = [];
+export const DEFAULT_LOCALES = ['de', 'en'];
 
 export const LOCALE_FLAGS = {
   de: '🇩🇪',
@@ -114,6 +114,8 @@ export const LOCALE_NAMES = {
   sv: '🇸🇪 Svenska',
   is: '🇮🇸 Íslenska'
 };
+
+export const ARCHIVED_LOCALES = Object.keys(LOCALE_NAMES).filter(c => !ACTIVE_LOCALES.includes(c));
 
 export const FOOTER_LABELS = {
   de: { prev: 'Vorherige Lektion', exercise: 'Zusätzliche Übung', next: 'Nächste Lektion' },

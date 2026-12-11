@@ -97,6 +97,10 @@ export function createNavHistoryTracker({
               stack = parsed.stack.slice()
               idx = parsed.idx - 1
               restored = true
+            } else if (parsed.idx < parsed.stack.length - 1 && parsed.stack[parsed.idx + 1] === cur) {
+              stack = parsed.stack.slice()
+              idx = parsed.idx + 1
+              restored = true
             }
           }
         }
@@ -116,6 +120,10 @@ export function createNavHistoryTracker({
 
   function canGoBack() {
     return idx > 0
+  }
+
+  function canGoForward() {
+    return idx < stack.length - 1
   }
 
   function recordNavigation(url = getCurrentUrl()) {
@@ -148,6 +156,7 @@ export function createNavHistoryTracker({
 
   return {
     canGoBack,
+    canGoForward,
     recordNavigation,
     handlePopState
   }

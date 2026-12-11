@@ -17,7 +17,14 @@ export const en = {
       { text: 'Home', link: '/en/' },
       { text: 'TOC', link: '/en/lektionen/inhaltsverzeichnis' },
       { text: 'QA', link: '/qa_viewer.html', target: '_blank' },
-      { text: 'Credits', link: '/en/impressum' },
+      {
+        text: 'Credits',
+        items: [
+          { text: 'Legal Notice & Citation', link: '/en/impressum' },
+          { text: 'Release Notes', link: '/release-notes' },
+          { text: 'Image Licenses', link: '/en/licenses' }
+        ]
+      },
       { text: '<span class="nav-gear-icon"></span>', link: '/en/settings', ariaLabel: 'Open Settings' }
     ],
     docFooter: {
@@ -35,6 +42,7 @@ export const en = {
       { text: 'Exercises', collapsed: true, items: [] },
       { text: 'Legal', collapsed: true, items: [
           { text: 'Legal Notice & Citation', link: '/en/impressum' },
+          { text: 'Release Notes', link: '/release-notes' },
           { text: 'Image Licenses', link: '/en/licenses' },
       ]}
     ],

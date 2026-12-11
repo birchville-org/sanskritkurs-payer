@@ -8,7 +8,7 @@
 
 # 📖 Sanskritkurs Payer — Documentation & Architecture
 
-**Scholarly digitization, modernization, and AI-powered translation of Prof. Dr. Alois Payer's Sanskrit Course across 38+ target languages.**
+**Scholarly digitization, curated bilingual publication (`DE` & `EN`), and 45 archived automatic translations of Prof. Dr. Alois Payer's Sanskrit Course.**
 
 ---
 
@@ -27,7 +27,7 @@
     </div>
     <div class="quick-card-action">
       <a href="https://github.com/birchville-org/sanskritkurs-payer/releases/latest" class="quick-btn quick-btn-primary" target="_blank" rel="noopener">
-        <span>➔</span> Releases (v1.10.1)
+        <span>➔</span> Releases
       </a>
     </div>
   </div>
@@ -101,10 +101,10 @@ The **Sanskritkurs Payer** project transitions this academic resource from stati
 
 - **Interactive Sanskrit Course (PWA)** (`docs/`)  
   Complete digital textbook with 60+ lessons, interactive exercises, and script guides in an offline-ready VitePress Progressive Web App.  
-  [Release v1.10.1](https://github.com/birchville-org/sanskritkurs-payer/releases/latest) · [Source Code in `docs/`](https://github.com/birchville-org/sanskritkurs-payer/tree/main/docs)
+  [Latest Release](https://github.com/birchville-org/sanskritkurs-payer/releases/latest) · [Source Code in `docs/`](https://github.com/birchville-org/sanskritkurs-payer/tree/main/docs)
 
-- **Multilingual Editions (38+ Target Languages)**  
-  35+ fully validated target languages (140/140 files per language) preserving Devanāgarī graphemes and IAST diacritics via LLM pipeline (`nyx.local:8000`).  
+- **Curated Editions & Archived Translations**  
+  Publicly published in curated **German (`de`)** and **English (`en`)**; 45 additional automatic translations remain archived in the repository awaiting native-speaker specialist curation.  
   [Language Selection & Criteria](languages.md) · [AI Translation Pipeline](ai-translation.md)
 
 - **Production Docker Containers** (`ghcr.io/birchville-org/sanskritkurs-payer:latest`)  

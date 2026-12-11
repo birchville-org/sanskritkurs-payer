@@ -3,6 +3,19 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.0.0] - 2026-12-11
+### Geändert (Breaking)
+- **Kuratierte Publikation (`DE` & `EN`)**: `ACTIVE_LOCALES` und `DEFAULT_LOCALES` in `docs/.vitepress/languages.mjs` auf `['de', 'en']` beschränkt; `config.mjs` schliesst alle 45 archivierten Sprachen (`ARCHIVED_LOCALES`) aus Build, Suche und PWA-Manifesten aus.
+- **45 weitere Sprachen archiviert**: Die weiteren 45 automatisch übersetzten Sprachfassungen bleiben im Repository unter `docs/<lang>/` archiviert, werden jedoch nicht öffentlich publiziert, solange keine Betreuung durch muttersprachliche Fachpersonen erfolgt. *Call for Native-Speaker Curators:* 45 additional languages are available in the repository as automatic translations, but are not published publicly until they are reviewed and maintained by native-speaker Sanskrit specialists — interested specialists may contact `webmaster@birchville.cc`.
+- **Einstellungen (`PayerLanguageSettings.vue`)**: Offline-Auswahl auf `DE`/`EN` fokussiert; Verkehrsschild-Hinweis auf die 45 archivierten Übersetzungen, aufklappbare Übersicht und englischer Kuratoren-Aufruf (`webmaster@birchville.cc`).
+- **Service Worker (`docs/public/sw.js`)**: `CACHE_VERSION` auf `payer-v30-r1` erhöht und `ALLOWED_LOCALES` auf `['de', 'en']` begrenzt.
+- **QA-Viewer & Prüfskripte**: `qa_viewer.html`, `bump_version.py` und `pre_push_check.py` auf `ACTIVE_LOCALES` ausgerichtet.
+
+### Hinzugefügt
+- **PWA-Vorwärts-Button**: `PayerPwaBack.vue` und `pwa-nav.js` (`canGoForward()`) um Vorwärts-Navigation ergänzt.
+- **404-Migrations-Weiche (`PayerNotFound.vue`)**: Erkennt Aufrufe auf archivierte Sprachpräfixe und bietet direkte Links auf das deutsche bzw. englische Pendant sowie den englischen Kuratoren-Kontakt (`webmaster@birchville.cc`).
+- **Release Notes im Menü (`de.mjs`, `en.mjs`)**: `/release-notes` im Top-Dropdown (`Impressum` / `Credits`) sowie in der Sidebar (`Rechtliches` / `Legal`) verlinkt.
+
 ## [2.1.0] - 2026-12-10
 ### Hinzugefügt
 - **PWA-Zurück-Navigation**: `PayerPwaBack.vue`, `pwa-nav.js` und Slot-Integration (`nav-bar-content-before`) in `index.mjs` ermöglichen im Standalone-PWA-Modus (Navigation API sowie `sessionStorage`-Verlaufsstack-Fallback für Safari/WebKit) die Navigation auf die letzte Seite.

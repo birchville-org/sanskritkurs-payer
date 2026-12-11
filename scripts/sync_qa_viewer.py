@@ -10,13 +10,23 @@ QA_VIEWER = ROOT / 'docs/public/qa_viewer.html'
 
 def get_locales_from_config():
     lang_mjs = ROOT / 'docs/.vitepress/languages.mjs'
-    if lang_mjs.exists():
-        txt = lang_mjs.read_text(encoding='utf-8')
-        m = re.search(r'export const ACTIVE_LOCALES = \[(.*?)\];', txt, re.DOTALL)
-        if m:
-            raw = m.group(1)
-            return re.findall(r"'([a-zA-Z0-9_-]+)'", raw)
-    return []
+    if not lang_mjs.exists():
+        raise RuntimeError(f"languages.mjs not found: {lang_mjs}")
+    txt = lang_mjs.read_text(encoding='utf-8')
+    m = re.search(r'export const ACTIVE_LOCALES = \[(.*?)\];', txt, re.DOTALL)
+    if not m:
+        raise RuntimeError("ACTIVE_LOCALES array not found in docs/.vitepress/languages.mjs")
+    found = re.findall(r"'([a-zA-Z0-9_-]+)'", m.group(1))
+    if not found:
+        raise RuntimeError("ACTIVE_LOCALES array in docs/.vitepress/languages.mjs is empty")
+    return found
+
+
+SYNTAX_KEY_MAP = {
+    'deleteme-box': 'del',
+    'laut-table': 'laut',
+    'metrik-schema': 'met',
+}
 
 LANG_NAMES = {
     'de': 'Deutsch (DE)',
@@ -110,13 +120,14 @@ def sync_snippets(content):
         print(f"[*] Snippet-Synchronisation: Neue Container in custom.css gefunden -> {missing_containers}")
         new_snippet_rows = []
         for c in sorted(missing_containers):
+            syn_key = SYNTAX_KEY_MAP.get(c, c[:3])
             new_snippet_rows.append(
                 f'            <div class="syn-row" onclick="insertSnippet(\'\\n::: {c}\\n\', \'\\n:::\')" '
                 f'style="border-left: 4px solid #64748b; padding-left: 6px;"><code>::: {c}</code>'
-                f'<span class="syn-desc" data-syn-d="{c[:3]}">{c}</span></div>'
+                f'<span class="syn-desc" data-syn-d="{syn_key}">{c}</span></div>'
             )
         inject_block = '\n'.join(new_snippet_rows) + '\n'
-        content = content.replace('<!-- END_CONTAINER_SNIPPETS -->', inject_block + '            <!-- END_CONTAINER_SNIPPETS -->')
+        content = content.replace('            <!-- END_CONTAINER_SNIPPETS -->', inject_block + '            <!-- END_CONTAINER_SNIPPETS -->')
         print(f"[*] {len(missing_containers)} neue Snippet-Buttons automatisch in QA Viewer eingefügt.")
         
     return content

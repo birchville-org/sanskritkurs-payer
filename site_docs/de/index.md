@@ -8,7 +8,7 @@
 
 # 📖 Sanskritkurs Payer — Dokumentation & Projektarchitektur
 
-**Wissenschaftliche Digitalisierung, Modernisierung und KI-gestützte Übersetzung des Sanskritkurses von Prof. Dr. Alois Payer in über 38 Zielsprachen.**
+**Wissenschaftliche Digitalisierung, kuratierte zweisprachige Publikation (`DE` & `EN`) sowie 45 archivierte automatische Übersetzungen des Sanskritkurses von Prof. Dr. Alois Payer.**
 
 ---
 
@@ -27,7 +27,7 @@
     </div>
     <div class="quick-card-action">
       <a href="https://github.com/birchville-org/sanskritkurs-payer/releases/latest" class="quick-btn quick-btn-primary" target="_blank" rel="noopener">
-        <span>➔</span> Releases (v1.10.1)
+        <span>➔</span> Releases
       </a>
     </div>
   </div>
@@ -101,10 +101,10 @@ Das Projekt **Sanskritkurs Payer** überführt dieses historische Werk aus dem s
 
 - **Interaktiver Sanskritkurs (PWA)** (`docs/`)  
   Vollständiges Lehrbuch mit über 60 Lektionen, interaktiven Übungen und Schriftlehrgängen in einer offlinefähigen VitePress Progressive Web App.  
-  [Release v1.10.1](https://github.com/birchville-org/sanskritkurs-payer/releases/latest) · [Quellcode in `docs/`](https://github.com/birchville-org/sanskritkurs-payer/tree/main/docs)
+  [Aktuelles Release](https://github.com/birchville-org/sanskritkurs-payer/releases/latest) · [Quellcode in `docs/`](https://github.com/birchville-org/sanskritkurs-payer/tree/main/docs)
 
-- **Mehrsprachige Editionen (38+ Zielsprachen)**  
-  35+ vollständig validierte Zielsprachen (140/140 Dateien je Sprache) mit strikter Wahrung von Devanāgarī-Graphemen und IAST-Diakritika via LLM-Pipeline (`nyx.local:8000`).  
+- **Kuratierte Editionen & Archiv-Übersetzungen**  
+  Öffentlich publiziert in den kuratierten Sprachen **Deutsch (`de`)** und **Englisch (`en`)**; weitere 45 automatische Übersetzungen liegen bis zur muttersprachlichen Fachkuratierung archiviert im Repository.  
   [Sprachauswahl & Kriterien](languages.md) · [KI-Translations-Pipeline](ai-translation.md)
 
 - **Produktions-Docker-Images** (`ghcr.io/birchville-org/sanskritkurs-payer:latest`)  

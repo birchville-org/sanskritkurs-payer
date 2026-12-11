@@ -4,32 +4,20 @@ import { useRoute } from 'vitepress'
 import { ACTIVE_LOCALES } from '../../languages.mjs'
 import { isPwaStandalone, STANDALONE_QUERIES, createNavHistoryTracker } from '../pwa-nav.js'
 
-const LABELS = {
+const BACK_LABELS = {
   de: 'Zurück zur letzten Seite',
-  en: 'Back to previous page',
-  fr: 'Retour à la page précédente',
-  it: 'Torna alla pagina precedente',
-  rm: 'Enavos a la pagina precedenta',
-  es: 'Volver a la página anterior',
-  el: 'Επιστροφή στην προηγούμενη σελίδα',
-  hi: 'पिछले पृष्ठ पर वापस जाएँ',
-  ta: 'முந்தைய பக்கத்திற்குத் திரும்பு',
-  te: 'మునుపటి పేజీకి తిరిగి వెళ్ళండి',
-  ar: 'العودة إلى الصفحة السابقة',
-  he: 'חזרה לעמוד הקודם',
-  ru: 'Назад на предыдущую страницу',
-  uk: 'Назад на попередню сторінку',
-  cs: 'Zpět na předchozí stránku',
-  'zh-CN': '返回上一页',
-  zh: '返回上一頁',
-  id: 'Kembali ke halaman sebelumnya'
+  en: 'Back to previous page'
 }
 
-const RTL_LOCALES = new Set(['ar', 'he'])
+const FORWARD_LABELS = {
+  de: 'Vorwärts zur nächsten Seite',
+  en: 'Forward to next page'
+}
 
 const route = useRoute()
 const isPwa = ref(false)
 const canGoBack = ref(false)
+const canGoForward = ref(false)
 
 const currentLocale = computed(() => {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
@@ -39,8 +27,8 @@ const currentLocale = computed(() => {
   return ACTIVE_LOCALES.includes(seg) ? seg : 'de'
 })
 
-const label = computed(() => LABELS[currentLocale.value] || LABELS.de)
-const isRtl = computed(() => RTL_LOCALES.has(currentLocale.value))
+const backLabel = computed(() => BACK_LABELS[currentLocale.value] || BACK_LABELS.de)
+const forwardLabel = computed(() => FORWARD_LABELS[currentLocale.value] || FORWARD_LABELS.de)
 
 let tracker = null
 let cleanups = []
@@ -52,6 +40,7 @@ function getCurrentUrl() {
 function syncFromNavigationApi() {
   if (window.navigation && typeof window.navigation.canGoBack === 'boolean') {
     canGoBack.value = window.navigation.canGoBack
+    canGoForward.value = Boolean(window.navigation.canGoForward)
   }
 }
 
@@ -63,6 +52,7 @@ function syncFromTracker(isPop = false) {
     tracker.recordNavigation(getCurrentUrl())
   }
   canGoBack.value = tracker.canGoBack()
+  canGoForward.value = tracker.canGoForward()
 }
 
 function updateDisplayMode() {
@@ -72,6 +62,11 @@ function updateDisplayMode() {
 function goBack() {
   if (!canGoBack.value || typeof window === 'undefined') return
   window.history.back()
+}
+
+function goForward() {
+  if (!canGoForward.value || typeof window === 'undefined') return
+  window.history.forward()
 }
 
 onMounted(() => {
@@ -105,6 +100,7 @@ onMounted(() => {
       origin: window.location.origin
     })
     canGoBack.value = tracker.canGoBack()
+    canGoForward.value = tracker.canGoForward()
 
     const onPopState = () => syncFromTracker(true)
     const onHashChange = () => syncFromTracker(false)
@@ -143,36 +139,67 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <button
-    v-if="isPwa"
-    type="button"
-    class="payer-pwa-back"
-    :class="{ 'is-rtl': isRtl }"
-    :disabled="!canGoBack"
-    :aria-label="label"
-    :title="label"
-    @click="goBack"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
+  <div v-if="isPwa" class="payer-pwa-nav">
+    <button
+      type="button"
+      class="payer-pwa-btn"
+      :disabled="!canGoBack"
+      :aria-label="backLabel"
+      :title="backLabel"
+      @click="goBack"
     >
-      <path d="M19 12H5" />
-      <path d="m12 19-7-7 7-7" />
-    </svg>
-  </button>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M19 12H5" />
+        <path d="m12 19-7-7 7-7" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="payer-pwa-btn"
+      :disabled="!canGoForward"
+      :aria-label="forwardLabel"
+      :title="forwardLabel"
+      @click="goForward"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </button>
+  </div>
 </template>
 
 <style scoped>
-.payer-pwa-back {
+.payer-pwa-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.payer-pwa-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -187,52 +214,41 @@ onUnmounted(() => {
   transition: color 0.25s, background-color 0.25s, opacity 0.2s;
 }
 
-.payer-pwa-back:hover:not(:disabled) {
+.payer-pwa-btn:hover:not(:disabled) {
   color: var(--vp-c-text-1);
   background-color: var(--vp-c-bg-soft);
 }
 
-.payer-pwa-back:focus-visible {
+.payer-pwa-btn:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
 }
 
-.payer-pwa-back:disabled {
+.payer-pwa-btn:disabled {
   opacity: 0.35;
   cursor: default;
   pointer-events: none;
 }
 
-.payer-pwa-back.is-rtl svg {
-  transform: scaleX(-1);
-}
-
 @media (min-width: 768px) {
-  .payer-pwa-back {
+  .payer-pwa-nav {
     margin-left: 12px;
   }
 }
 
 @media (min-width: 960px) {
-  .payer-pwa-back {
+  .payer-pwa-nav {
     margin-left: 16px;
   }
 }
 
-@media (max-width: 767px) {
-  .payer-pwa-back {
-    width: 40px;
-    height: 40px;
-  }
-}
-
 @media print {
-  .payer-pwa-back {
+  .payer-pwa-nav {
     display: none;
   }
 }
 
-:global(html.is-embedded) .payer-pwa-back {
+:global(html.is-embedded) .payer-pwa-nav {
   display: none;
 }
 </style>

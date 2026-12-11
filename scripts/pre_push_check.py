@@ -492,8 +492,16 @@ def check_licenses(files):
             errors.append((path, f'IDs fehlen in licenses.md: {sorted(missing)}'))
     return errors
 
+def get_active_locales_from_config():
+    """Liest ACTIVE_LOCALES über den zentralen Helfer in sync_qa_viewer.py."""
+    if str(ROOT / 'scripts') not in sys.path:
+        sys.path.insert(0, str(ROOT / 'scripts'))
+    from sync_qa_viewer import get_locales_from_config
+    return get_locales_from_config()
+
+
 def check_release_version():
-    """Prüft ob die Version aus package.json in allen docs/**/index.md und docs/**/settings.md sowie release-notes.md eingetragen ist."""
+    """Prüft ob die Version aus package.json in den aktiven index.md/settings.md sowie release-notes.md eingetragen ist."""
     import json
     pkg_path = ROOT / 'package.json'
     if not pkg_path.exists():
@@ -510,19 +518,17 @@ def check_release_version():
             if f"Version {version}" not in txt and f"v{version}" not in txt:
                 return f"Version {version} fehlt in docs/release-notes.md (Release Notes nicht nachgetragen!)"
                 
-        # 2. Check all index.md and settings.md across all locales
+        # 2. Check index.md and settings.md for ACTIVE_LOCALES only
         ver_tag = f"v{version}"
         outdated = []
-        for p in sorted(ROOT.glob('docs/**/index.md')):
-            if '.vitepress' in p.parts: continue
-            txt = p.read_text('utf-8')
-            if ver_tag not in txt:
-                outdated.append(str(p.relative_to(ROOT)))
-        for p in sorted(ROOT.glob('docs/**/settings.md')):
-            if '.vitepress' in p.parts: continue
-            txt = p.read_text('utf-8')
-            if ver_tag not in txt:
-                outdated.append(str(p.relative_to(ROOT)))
+        for loc in get_active_locales_from_config():
+            base_dir = ROOT / 'docs' if loc == 'de' else ROOT / 'docs' / loc
+            for fname in ('index.md', 'settings.md'):
+                p = base_dir / fname
+                if p.exists():
+                    txt = p.read_text('utf-8')
+                    if ver_tag not in txt:
+                        outdated.append(str(p.relative_to(ROOT)))
                 
         if outdated:
             if '--fix' in sys.argv:
@@ -536,20 +542,15 @@ def check_release_version():
     return None
 
 def check_qa_viewer_dropdowns():
-    """Prüft ob die Dropdowns im QA Viewer identisch sind und exakt allLocales aus config.mjs entsprechen."""
+    """Prüft ob die Dropdowns im QA Viewer identisch sind und exakt ACTIVE_LOCALES aus languages.mjs entsprechen."""
     qa_viewer = ROOT / 'docs/public/qa_viewer.html'
-    config_mjs = ROOT / 'docs/.vitepress/languages.mjs'
-    
-    if not qa_viewer.exists() or not config_mjs.exists():
-        return "qa_viewer.html oder languages.mjs nicht gefunden"
-        
-    content_config = config_mjs.read_text(encoding='utf-8')
-    match = re.search(r'export const ACTIVE_LOCALES = \[(.*?)\];', content_config, re.DOTALL)
-    if not match:
-        return "ACTIVE_LOCALES Array in languages.mjs nicht gefunden"
-    
-    locales_str = match.group(1).replace('\n', '').replace(' ', '').replace("'", "").replace('"', '')
-    active_locales = set(locales_str.split(','))
+    if not qa_viewer.exists():
+        return "qa_viewer.html nicht gefunden"
+
+    try:
+        active_locales = set(get_active_locales_from_config())
+    except RuntimeError as e:
+        return str(e)
     
     expected_values = {"qa/lektion01.html"}
     for l in active_locales:
@@ -766,15 +767,15 @@ def main():
         print(f"  ✓ OK")
 
     # ── 7b. Fehlende licenses.md ────────────────────────────────────────────
-    print("\n[5b] Fehlende licenses.md pro Sprache...")
-    LANGS = ['en','it','es','fr','hi','bg','ru','uk','ta','pa','la','rm','ro']
+    print("\n[5b] Fehlende licenses.md pro aktiver Sprache...")
+    LANGS = [l for l in get_active_locales_from_config() if l != 'de']
     missing_lic = [l for l in LANGS if (ROOT / 'docs' / l).exists() and not (ROOT / 'docs' / l / 'licenses.md').exists()]
     if missing_lic:
         print(f"  ❌ licenses.md fehlt für: {missing_lic}")
         total_errors += len(missing_lic)
     else:
         existing_langs = [l for l in LANGS if (ROOT / 'docs' / l).exists()]
-        print(f"  ✓ OK — alle {len(existing_langs)} existierenden Sprachen haben licenses.md")
+        print(f"  ✓ OK — alle {len(existing_langs)} aktiven Sprachen haben licenses.md")
 
     # ── 5c. qa_viewer Dropdown-Vollständigkeit ──────────────────────────────
     print("\n[5c] qa_viewer.html — Dropdown Parität und Aktualität...")

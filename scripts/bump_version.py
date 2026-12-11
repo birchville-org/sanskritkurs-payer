@@ -15,6 +15,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / 'scripts') not in sys.path:
+    sys.path.insert(0, str(ROOT / 'scripts'))
+from sync_qa_viewer import get_locales_from_config
 
 def get_target_version():
     pkg_path = ROOT / 'package.json'
@@ -91,15 +94,23 @@ def main():
     
     errors = []
     
-    # Process index files (excluding .vitepress build artifacts)
-    index_files = [f for f in sorted(ROOT.glob('docs/**/index.md')) if '.vitepress' not in f.parts]
+    active_locales = get_locales_from_config()
+    index_files = []
+    settings_files = []
+    for loc in active_locales:
+        base_dir = ROOT / 'docs' if loc == 'de' else ROOT / 'docs' / loc
+        idx_file = base_dir / 'index.md'
+        set_file = base_dir / 'settings.md'
+        if idx_file.exists():
+            index_files.append(idx_file)
+        if set_file.exists():
+            settings_files.append(set_file)
+
     for f in index_files:
         ok = sync_index_file(f, version, check_only=check_only)
         if not ok:
             errors.append(f"{f.relative_to(ROOT)} has outdated or missing version (expected v{version})")
-            
-    # Process settings files (excluding .vitepress build artifacts)
-    settings_files = [f for f in sorted(ROOT.glob('docs/**/settings.md')) if '.vitepress' not in f.parts]
+
     for f in settings_files:
         ok = sync_settings_file(f, version, check_only=check_only)
         if not ok:

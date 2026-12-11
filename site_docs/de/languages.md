@@ -62,9 +62,12 @@ flowchart TD
 
 ---
 
-## 5. Status der Zielsprachen
+## 5. Status der Zielsprachen & Publikations-Gate (ab v3.0.0)
 
-- **100 % fertiggestellt (35+ Sprachen, 140/140 Dateien):**
-  Deutsch (`de`), Englisch (`en`), Französisch (`fr`), Italienisch (`it`), Spanisch (`es`), Russisch (`ru`), Ukrainisch (`uk`), Hindi (`hi`), Tamil (`ta`), Punjabi (`pa`), Latein (`la`), Rumantsch Grischun (`rm`), Rumänisch (`ro`), Arabisch (`ar`), Hebräisch (`he`), Indonesisch (`id`), Chinesisch (`zh-CN`, `zh`), Neugriechisch (`el`), Altgriechisch (`grc`), Thai (`th`), Finnisch (`fi`), Ungarisch (`hu`), Persisch (`fa`), Niederländisch (`nl`), Afrikaans (`af`), Litauisch (`lt`), Serbokroatisch (`sh`), Albanisch (`sq`), Portugiesisch (`pt`), Bulgarisch (`bg`), Türkisch (`tr`), Vietnamesisch (`vi`), Dänisch (`da`), Norwegisch (`no`), Schwedisch (`sv`), Isländisch (`is`).
-- **Gesperrt gemäß Gate 1 / 2:**
+- **Öffentlich publiziert (kuratiert, `ACTIVE_LOCALES = ['de', 'en']`):**
+  Deutsch (`de`, Original) und Englisch (`en`, geprüft).
+- **Als automatische Übersetzung im Repository archiviert (45 Sprachen, nicht publiziert):**
+  Alle weiteren fertiggestellten KI-Übersetzungen (`fr`, `it`, `es`, `ru`, `uk`, `hi`, `ta`, `te`, `pa`, `la`, `rm`, `ro`, `ar`, `he`, `id`, `zh-CN`, `zh`, `el`, `grc`, `th`, `fi`, `hu`, `fa`, `nl`, `am`, `gez`, `af`, `lt`, `sh`, `sq`, `pt`, `bg`, `tr`, `vi`, `pl`, `cs`, `sk`, `sl`, `ka`, `hy`, `si`, `da`, `no`, `sv`, `is`) verbleiben unter `docs/<lang>/` im Repository, werden jedoch bewusst **nicht** öffentlich publiziert, solange keine muttersprachlichen Fachpersonen für Sanskrit die sprachliche und philologische Kuratierung übernehmen. Nach erfolgter Kuratierung genügt die Aufnahme des Sprachcodes in `ACTIVE_LOCALES` (`docs/.vitepress/languages.mjs`).
+  *Call for Native-Speaker Curators:* Qualified Sanskrit specialists with native proficiency interested in curating one of these archived editions are invited to contact [webmaster@birchville.cc](mailto:webmaster@birchville.cc).
+- **Gesperrt gemäss Gate 1 / 2:**
   Koptisch (`cop`), isiZulu (`zu`), Estnisch (`et`).

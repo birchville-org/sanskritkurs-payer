@@ -62,9 +62,12 @@ flowchart TD
 
 ---
 
-## 5. Current Locale Status
+## 5. Current Locale Status & Publishing Policy (from v3.0.0)
 
-- **100% Completed (35+ Locales, 140/140 files each):**
-  German (`de`), English (`en`), French (`fr`), Italian (`it`), Spanish (`es`), Russian (`ru`), Ukrainian (`uk`), Hindi (`hi`), Tamil (`ta`), Punjabi (`pa`), Latin (`la`), Romansh (`rm`), Romanian (`ro`), Arabic (`ar`), Hebrew (`he`), Indonesian (`id`), Chinese (`zh-CN`, `zh`), Modern Greek (`el`), Ancient Greek (`grc`), Thai (`th`), Finnish (`fi`), Hungarian (`hu`), Persian (`fa`), Dutch (`nl`), Afrikaans (`af`), Lithuanian (`lt`), Serbo-Croatian (`sh`), Albanian (`sq`), Portuguese (`pt`), Bulgarian (`bg`), Turkish (`tr`), Vietnamese (`vi`), Danish (`da`), Norwegian (`no`), Swedish (`sv`), Icelandic (`is`).
+- **Publicly Published (Curated, `ACTIVE_LOCALES = ['de', 'en']`):**
+  German (`de`, original) and English (`en`, reviewed).
+- **Archived in Repository as Automatic Translations (45 Languages, Unpublished):**
+  All additional AI-translated editions (`fr`, `it`, `es`, `ru`, `uk`, `hi`, `ta`, `te`, `pa`, `la`, `rm`, `ro`, `ar`, `he`, `id`, `zh-CN`, `zh`, `el`, `grc`, `th`, `fi`, `hu`, `fa`, `nl`, `am`, `gez`, `af`, `lt`, `sh`, `sq`, `pt`, `bg`, `tr`, `vi`, `pl`, `cs`, `sk`, `sl`, `ka`, `hy`, `si`, `da`, `no`, `sv`, `is`) remain stored under `docs/<lang>/`, but are intentionally excluded from public VitePress/PWA builds until curated by native-speaker Sanskrit specialists. Once curated, a language is re-enabled with a single entry in `ACTIVE_LOCALES` (`docs/.vitepress/languages.mjs`).
+  *Call for Native-Speaker Curators:* Qualified Sanskrit specialists with native proficiency interested in curating one of these archived editions are invited to contact [webmaster@birchville.cc](mailto:webmaster@birchville.cc).
 - **Excluded by Gate 1 / 2:**
   Coptic (`cop`), isiZulu (`zu`), Estonian (`et`).

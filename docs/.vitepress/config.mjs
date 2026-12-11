@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { ACTIVE_LOCALES } from './languages.mjs'
+import { ACTIVE_LOCALES, LOCALE_NAMES } from './languages.mjs'
 // ── v1.2 languages ────────────────────────────────────────────────────────────
 import { de } from './locales/de.mjs'
 import { en } from './locales/en.mjs'
@@ -103,9 +103,7 @@ populateSidebar(sv, 'Lektion', 'sv', 'Skrift', 'Övning');
 populateSidebar(is, 'Kennslustund', 'is', 'Skrift', 'Æfing');
 populateSidebar(cs, 'Lekce', 'cs', 'Písmo', 'Cvičení');
 
-const allLangDirs = [
-  'af', 'am', 'bg', 'da', 'fa', 'fi', 'gez', 'grc', 'hu', 'hy', 'is', 'ka', 'la', 'lt', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'sh', 'si', 'sk', 'sl', 'sq', 'sv', 'te', 'th', 'tr', 'vi'
-];
+const allLangDirs = Object.keys(LOCALE_NAMES).filter(c => c !== 'de');
 const webExcludes = allLangDirs.filter(d => !ACTIVE_LOCALES.includes(d)).map(d => `${d}/**`);
 
 const localeObjects = {
@@ -198,23 +196,7 @@ export default defineConfig({
         },
         locales: {
           root: { translations: { button: { buttonText: 'Suchen' } } },
-          en: { translations: { button: { buttonText: 'Search' } } },
-          fr: { translations: { button: { buttonText: 'Rechercher' } } },
-          it: { translations: { button: { buttonText: 'Cerca' } } },
-          rm: { translations: { button: { buttonText: 'Tschertgar' } } },
-          es: { translations: { button: { buttonText: 'Buscar' } } },
-          el: { translations: { button: { buttonText: 'Αναζήτηση' } } },
-          hi: { translations: { button: { buttonText: 'खोज' } } },
-          ta: { translations: { button: { buttonText: 'தேடு' } } },
-          te: { translations: { button: { buttonText: 'వెతకండి' } } },
-          ar: { translations: { button: { buttonText: 'بحث' } } },
-          he: { translations: { button: { buttonText: 'חפש' } } },
-          ru: { translations: { button: { buttonText: 'Поиск' } } },
-          uk: { translations: { button: { buttonText: 'Пошук' } } },
-          cs: { translations: { button: { buttonText: 'Hledat' } } },
-          'zh-CN': { translations: { button: { buttonText: '搜索' } } },
-          zh: { translations: { button: { buttonText: '搜尋' } } },
-          id: { translations: { button: { buttonText: 'Cari' } } }
+          en: { translations: { button: { buttonText: 'Search' } } }
         }
       }
     }

@@ -1,13 +1,16 @@
 # Sanskritkurs Payer (VitePress Migration)
 
-> **Vollständiger digitaler Sanskritkurs nach Alois Payer (Tüpfli's Global Village Library) mit multilingualer Grammatik, Vektorsatz und QA-Viewer.**
+> **Kuratiert publizierter Sanskritkurs nach Alois Payer (Deutsch & Englisch) — inklusive 45 archivierter KI-Übersetzungen im Repository, Vektorsatz und QA-Viewer.**
 >
 > 🌐 **Online-Kurs (GitHub Pages):** [https://docs.birchville.org/sanskritkurs-payer/](https://docs.birchville.org/sanskritkurs-payer/)  
 > 📚 **Entwickler-Dokumentation (MkDocs):** [https://docs.birchville.org/sanskritkurs-payer/dev-docs/](https://docs.birchville.org/sanskritkurs-payer/dev-docs/)  
 > 🛠️ **Redaktions- & QA-Gateway (Authelia):** [https://payer.birchville.org/qa_viewer.html](https://payer.birchville.org/qa_viewer.html)  
 > 🏛️ **Birchville Portal:** [https://birchville.org](https://birchville.org)
 
-This repository contains the migrated and modernized version of the original Sanskrit course by Alois Payer. The content has been algorithmically parsed, cleaned of legacy HTML clutter, and reconstructed into a modern, lightning-fast static documentation site using [VitePress](https://vitepress.dev/).
+This repository contains the migrated and modernized version of the original Sanskrit course by Alois Payer. The content has been algorithmically parsed, cleaned of legacy HTML clutter, and reconstructed into a modern static documentation site using [VitePress](https://vitepress.dev/).
+
+- **Published Curated Editions:** German (original) and English (reviewed).
+- **Archived Translations (45 Languages):** Complete automated translations remain stored in the repository under `docs/<lang>/` and are excluded from public builds until maintained and curated by native-speaker Sanskrit specialists (see [`docs/.vitepress/languages.mjs`](docs/.vitepress/languages.mjs)).
 
 ## 🚀 Setup & Development
 

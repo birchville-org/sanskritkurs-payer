@@ -26,10 +26,10 @@ This text is part of the Sanskrit section of **Tüpfli's Global Village Library*
 
 **Original text** (German lessons): © Alois Payer. The text is available to the general public; any use in publications requires explicit permission from the author.
 
-**AI-generated translations** (EN, IT, ES, FR, HI, BG, RU, UK, TA, PA, LA, RM, RO) and **technical pipeline** (scripts, QA viewer, VitePress configuration):
+**AI-generated translations** (curated published English edition `EN` and 45 archived automatically translated languages in the repository awaiting native-speaker curation) and **technical pipeline** (scripts, QA viewer, VitePress configuration):
 
 Translations: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) — Attribution, ShareAlike
-Code/Pipeline: [MIT License](https://opensource.org/licenses/MIT) [<img src="/images/github.svg" alt="GitHub" class="inline-icon" />](https://github.com/marcodem/sanskritkurs-payer)
+Code/Pipeline: [MIT License](https://opensource.org/licenses/MIT) [<img src="/images/github.svg" alt="GitHub" class="inline-icon" />](https://github.com/birchville-org/sanskritkurs-payer)
 
 **Citation guidelines for the translations:**
 > Payer, Alois: Sanskrit Course. Translated with AI support. Marco Demarmels (Ed. [<img src="/birchville_logo.png" alt="Birchville" class="inline-icon" style="height: 1.35em !important;" />](https://birchville.org)), 2026. URL: https://payer.birchville.org — CC BY-SA 4.0

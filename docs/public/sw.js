@@ -5,12 +5,18 @@
 
 // Cache Name with Version
 // Convention: payer-v{phase}-r{revision}
-const CACHE_VERSION = 'payer-v20-r3'
+const CACHE_VERSION = 'payer-v30-r1'
 const CACHE_NAME = `payer-cache-${CACHE_VERSION}`
 
-// Active locales — synced from client via postMessage.
-// Default matches lang-settings.js DEFAULT_LOCALES.
-let ACTIVE_LOCALES = ['de', 'en', 'it']
+// Published curated locales — aligned with docs/.vitepress/languages.mjs
+const ALLOWED_LOCALES = ['de', 'en']
+let ACTIVE_LOCALES = [...ALLOWED_LOCALES]
+
+function normalizeLocales(locales) {
+  if (!Array.isArray(locales)) return [...ALLOWED_LOCALES]
+  const valid = locales.filter(l => ALLOWED_LOCALES.includes(l))
+  return valid.length > 0 ? valid : [...ALLOWED_LOCALES]
+}
 
 // Dynamic base path from sw.js location (e.g. '/' or '/sanskritkurs-payer/')
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '');
@@ -85,7 +91,7 @@ self.addEventListener('activate', (event) => {
           if (stored) {
             const data = await stored.json()
             if (Array.isArray(data.locales) && data.locales.length > 0) {
-              ACTIVE_LOCALES = data.locales
+              ACTIVE_LOCALES = normalizeLocales(data.locales)
               console.log('[SW] Restored active locales:', ACTIVE_LOCALES)
             }
           }
@@ -112,7 +118,7 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'SET_ACTIVE_LOCALES') {
     const locales = event.data.locales
     if (Array.isArray(locales) && locales.length > 0) {
-      ACTIVE_LOCALES = locales
+      ACTIVE_LOCALES = normalizeLocales(locales)
       console.log('[SW] Active locales updated:', ACTIVE_LOCALES)
       
       // Persist to cache storage so it survives SW restart
@@ -161,8 +167,8 @@ self.addEventListener('message', async (event) => {
 
   console.log(`[SW] PREFETCH_LOCALE: ${locale} — ${urls.length} URLs`)
 
-  // Update ACTIVE_LOCALES to include this locale (in case it was just added)
-  if (!ACTIVE_LOCALES.includes(locale)) {
+  // Update ACTIVE_LOCALES to include this locale (if allowed and not already active)
+  if (ALLOWED_LOCALES.includes(locale) && !ACTIVE_LOCALES.includes(locale)) {
     ACTIVE_LOCALES.push(locale)
     // Persist the updated list
     try {
@@ -278,7 +284,7 @@ self.addEventListener('message', async (event) => {
     }
     
     // Ensure locale is in ACTIVE_LOCALES
-    if (!ACTIVE_LOCALES.includes(locale)) {
+    if (ALLOWED_LOCALES.includes(locale) && !ACTIVE_LOCALES.includes(locale)) {
       ACTIVE_LOCALES.push(locale)
     }
     

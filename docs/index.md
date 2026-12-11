@@ -23,11 +23,13 @@ features:
 ---
 
 ::: note-box
-Der **Sanskritkurs** von Alois Payer ist ein umfassender, wissenschaftlich fundierter Lehrgang zum Erlernen der Sanskrit-Sprache und Devanāgarī-Schrift. Diese digitale Ausgabe stellt den gesamten Kurs in einer modernen, mehrsprachigen und durchsuchbaren Leseumgebung bereit.
+Der **Sanskritkurs** von Alois Payer ist ein umfassender, wissenschaftlich fundierter Lehrgang zum Erlernen der Sanskrit-Sprache und Devanāgarī-Schrift. Diese digitale Ausgabe publiziert den Kurs in den beiden kuratierten Sprachfassungen **Deutsch (Original)** und **Englisch (geprüft)**.
 
-Die Sprachen wurden mit Hilfe einer lokal betriebenen KI (Qwen3.6-35B-A3B-4bit) vollständig automatisch aus dem Deutschen übersetzt. Meldungen betreffend Übersetzungsfehler sind sehr willkommen.
-- **Bemerkungen & Kontakt**: [webmaster@birchville.org](mailto:webmaster@birchville.org)
+Weitere **45 Sprachen** liegen im Repository als vollständige automatische Übersetzungen (lokale KI `Qwen3.6-35B-A3B-4bit`) vor, werden jedoch bewusst nicht öffentlich publiziert, da sie noch nicht von Fachleuten mit entsprechender Muttersprache betreut werden.
+
+*Call for Native-Speaker Curators:* If you are a Sanskrit specialist with native proficiency in one of these 45 archived languages and would like to curate an edition, please contact [webmaster@birchville.cc](mailto:webmaster@birchville.cc).
+- **Kuratierung, Bemerkungen & Kontakt**: [webmaster@birchville.cc](mailto:webmaster@birchville.cc)
 - **Open-Source-Editor Zentauri**: Standalone Markdown-Editor auf [GitHub](https://github.com/birchville-org/zentauri)
-- **Entwickler-Wiki & Architektur**: [GitHub Project Wiki](https://github.com/birchville-org/sanskritkurs-payer/wiki)
-- **Aktuelle Version**: v2.1.0
+- **Archivierte Übersetzungen & Quellcode**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
+- **Aktuelle Version**: v3.0.0
 :::

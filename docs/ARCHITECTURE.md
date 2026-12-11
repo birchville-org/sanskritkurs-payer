@@ -35,7 +35,7 @@ flowchart TB
     end
 
     subgraph GitHub["☁️ GitHub Remote"]
-        GH_REPO["marcodem/sanskritkurs-payer (main)"]
+        GH_REPO["birchville-org/sanskritkurs-payer (main)"]
         GHCR["GitHub Container Registry (ghcr.io)"]
     end
 
@@ -45,7 +45,7 @@ flowchart TB
     GIT -->|HTTP Chunks / Weg B| MLX
     MLX -->|Inference| MODEL
     GH_REPO -->|Long-Polling WebSocket| GHR
-    GHR -->|Build VitePress 35 Locales| DOCKER
+    GHR -->|Build VitePress DE/EN| DOCKER
     GHR -->|Execute Mobile & Quality Audit| AUDIT
     GHR -->|Create Backups| VAULT
     GHR -->|Build & Push Multi-Arch Images| GHCR
@@ -64,7 +64,7 @@ flowchart TB
 | :--- | :--- | :--- | :--- |
 | **nike.local** | macOS (Apple Silicon M2, 24GB Unified Memory/VRAM) | • Interactive Pair Programming with Antigravity IDE<br>• Code Editing & Git Control<br>• Translation Runner Trigger (`lan_translate.py`) | Local NVMe (`/Volumes/SanDisk1TB/proj/Payer`) |
 | **nyx.local** | macOS (MacBook Air M4, 32GB Unified Memory/VRAM) | • Dedicated 35B Heavy LLM Mass Translation Server<br>• Zero-Cost Local Inference (~20 tokens/sec) | `http://nyx.local:8000` |
-| **nataraja.local** | Pop!_OS 24.04 Linux (Intel Core i7-8700B, 32GB RAM, NVMe SSD) | • GitHub Self-Hosted Runner (`nataraja`)<br>• VitePress 35-Locale Quality Gate & Build Server<br>• Local Live-Staging Container Host (Public :8080)<br>• Mobile Link Auditor & Quality Benchmark Engine<br>• Auxiliary Ollama LLM Server<br>• Automated TM & Session Vault Manager | • SSH: `marco@nataraja.local`<br>• Public Staging: `http://nataraja.local:8080`<br>• Ollama: `http://nataraja.local:11434` |
+| **nataraja.local** | Pop!_OS 24.04 Linux (Intel Core i7-8700B, 32GB RAM, NVMe SSD) | • GitHub Self-Hosted Runner (`nataraja`)<br>• VitePress Quality Gate & Build Server<br>• Local Live-Staging Container Host (Public :8080)<br>• Mobile Link Auditor & Quality Benchmark Engine<br>• Auxiliary Ollama LLM Server<br>• Automated TM & Session Vault Manager | • SSH: `marco@nataraja.local`<br>• Public Staging: `http://nataraja.local:8080`<br>• Ollama: `http://nataraja.local:11434` |
 
 ---
 
@@ -80,7 +80,7 @@ flowchart TB
 When code is pushed to `main`:
 1. **GitHub Runner Event**: GitHub triggers `ci.yml` via outbound long-polling to `nataraja`.
 2. **Integrity Validation**: Runs `python3 scripts/pre_push_check.py` to enforce zero-HTML, YAML frontmatter, container boundaries (`::::`), and QA dropdown parity.
-3. **35-Locale Site Generation**: Compiles VitePress for public environment utilizing 32GB physical RAM on Nataraja.
+3. **Curated Site Generation**: Compiles VitePress (`DE` & `EN` published via `ACTIVE_LOCALES`; 45 automated translations archived in-repo) utilizing 32GB physical RAM on Nataraja.
 4. **Live Staging Container**: Restarts Nginx container `payer-staging` (Port 8080).
 5. **Mobile & Link Audit**: Executes `scripts/audit_mobile_links.py` to verify internal links and PWA manifest integrity.
 6. **Quality Benchmark**: Executes `scripts/score_translation_quality.py` to compute Devanāgarī preservation ratios.
@@ -109,4 +109,5 @@ When an official release tag (e.g. `v1.10.0`) is pushed:
 | **2026-08-11** | **Pipeline Logic** | Configured `generate_report.py` priority queue sequence (`EN` ➔ `BG`). | Enforced exact Weg B sequence override requested by user. |
 | **2026-08-12** | **Semantic AI Search** | Integrated `PayerSemanticSearch.vue` frontend component & pre-compiled vector index (`docs/public/vector_index.json`). | Enables instant, 100% client-side semantic vector search in browser without server dependencies. |
 | **2026-11-23** | **Search Simplification (YAGNI)** | Removed Semantic AI Search / WebGPU RAG / ONNX workers and `vector_index*.json` artifacts (~69 MB). | Keeps VitePress MiniSearch (with IAST normalization) and Grammar Index as zero-overhead lookup. |
+| **2026-12-11** | **Curated Publishing Policy** | Restricted public VitePress/PWA builds to curated `DE` & `EN` editions; archived 45 automatic translations in-place pending native-speaker specialist curation. | Reduces build artifacts by ~90% while preserving all 45 drafts for one-line re-activation in `languages.mjs`. |
 
