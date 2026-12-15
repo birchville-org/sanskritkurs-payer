@@ -52,19 +52,38 @@ def sync_index_file(path: Path, target_version: str, check_only: bool = False) -
             return True
         return False
 
-def sync_settings_file(path: Path, target_version: str, check_only: bool = False) -> bool:
+def sync_settings_file(path: Path, target_version: str, loc: str, check_only: bool = False) -> bool:
     content = path.read_text(encoding='utf-8')
     ver_tag = f"v{target_version}"
-    
+
+    has_own_rn = (loc == 'de') or (ROOT / 'docs' / loc / 'release-notes.md').exists()
+    rn_link = '/release-notes' if loc == 'de' else (f'/{loc}/release-notes' if has_own_rn else '/en/release-notes')
+
+    stale_links = []
+    if loc != 'de':
+        stale_links.append('](/release-notes)')
+        if not has_own_rn:
+            stale_links.append(f'](/{loc}/release-notes)')
+
+    new_content = content
+    modified = False
+    for stale_link in stale_links:
+        if stale_link in new_content:
+            if check_only:
+                return False
+            new_content = new_content.replace(stale_link, f']({rn_link})')
+            modified = True
+
     # Check if existing version matches
-    m = re.findall(r'v[0-9]+\.[0-9]+(?:\.[0-9]+)?', content)
+    m = re.findall(r'v[0-9]+\.[0-9]+(?:\.[0-9]+)?', new_content)
     if m:
-        if all(v == ver_tag for v in m):
-            return True
-        if check_only:
-            return False
-        new_content = re.sub(r'v[0-9]+\.[0-9]+(?:\.[0-9]+)?', ver_tag, content)
-        path.write_text(new_content, encoding='utf-8')
+        if not all(v == ver_tag for v in m):
+            if check_only:
+                return False
+            new_content = re.sub(r'v[0-9]+\.[0-9]+(?:\.[0-9]+)?', ver_tag, new_content)
+            modified = True
+        if modified:
+            path.write_text(new_content, encoding='utf-8')
         return True
     else:
         # Missing note-box (e.g. docs/af/settings.md)
@@ -73,17 +92,17 @@ def sync_settings_file(path: Path, target_version: str, check_only: bool = False
         box = f"""
 ::: note-box  Informationen & Version
 **Huidige weergawe**: `{ver_tag}`
-**Vrystellingsnotas & Changelog**: [Wat is nuut in {ver_tag}?](/af/release-notes)
+**Vrystellingsnotas & Changelog**: [Wat is nuut in {ver_tag}?]({rn_link})
 **Bronkode & Bewaarplek**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
 :::
-""" if '/af/' in str(path) else f"""
+""" if loc == 'af' else f"""
 ::: note-box  Informationen & Version
 - **Aktuelle Version**: `{ver_tag}`
-- **Release Notes & Changelog**: [Was ist neu in {ver_tag}?](/release-notes)
+- **Release Notes & Changelog**: [Was ist neu in {ver_tag}?]({rn_link})
 - **Quellcode & Repository**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
 :::
 """
-        new_content = content.rstrip() + '\n' + box.strip() + '\n'
+        new_content = new_content.rstrip() + '\n' + box.strip() + '\n'
         path.write_text(new_content, encoding='utf-8')
         return True
 
@@ -104,17 +123,17 @@ def main():
         if idx_file.exists():
             index_files.append(idx_file)
         if set_file.exists():
-            settings_files.append(set_file)
+            settings_files.append((loc, set_file))
 
     for f in index_files:
         ok = sync_index_file(f, version, check_only=check_only)
         if not ok:
             errors.append(f"{f.relative_to(ROOT)} has outdated or missing version (expected v{version})")
 
-    for f in settings_files:
-        ok = sync_settings_file(f, version, check_only=check_only)
+    for loc, f in settings_files:
+        ok = sync_settings_file(f, version, loc, check_only=check_only)
         if not ok:
-            errors.append(f"{f.relative_to(ROOT)} has outdated or missing version (expected v{version})")
+            errors.append(f"{f.relative_to(ROOT)} has outdated version or broken release-notes link (expected v{version})")
             
     if errors:
         print(f"❌ {len(errors)} version discrepancies found:")

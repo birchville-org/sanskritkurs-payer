@@ -9,6 +9,8 @@
 // - Estonian (et): Finno-Ugric language with severe morphological failure and QA rejection rates in this domain (>32h GPU time).
 // - isiZulu (zu): Severe tokenizer penalty and low token throughput. Agglutinative nominal prefix morphology disrupts Sanskrit grammar structures.
 
+// Release notes policy (Option A): canonical release-notes.md is maintained in DE and EN.
+// Newly activated locales link to /en/release-notes unless they provide docs/<loc>/release-notes.md (enforced by scripts/pre_push_check.py).
 export const ACTIVE_LOCALES = [
   'de', 'en'
 ];

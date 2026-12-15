@@ -31,5 +31,5 @@ An additional **45 languages** are available in the repository as complete autom
 - **Curation, Contact & Contribution**: [webmaster@birchville.cc](mailto:webmaster@birchville.cc)
 - **Archived Translations & Source Code**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
 - **Online Editor**: Via [QA](/qa_viewer.html){target="_blank"} (View-only, Write Login-protected)
-- **Current Version**: v3.0.0
+- **Current Version**: v3.0.1
 :::

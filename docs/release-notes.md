@@ -8,6 +8,17 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 3.0.1 (December 2026)
+
+**Focus:** *English Release Notes (`/en/release-notes`) & Option-A Release-Notes Safeguard*
+
+### ✨ Features & Updates
+- **Englische Release Notes (`docs/en/release-notes.md`)**: Vollständige englische Versionshistorie (`v3.0.0` bis `v1.6.0`) ergänzt, inklusive des englischen Kuratoren-Aufrufs (`webmaster@birchville.cc`).
+- **Englische Navigation & Einstellungen**: Top-Menü (`Credits`), Sidebar (`Legal`) in `docs/.vitepress/locales/en.mjs` sowie `docs/en/settings.md` verlinken nun direkt auf `/en/release-notes`.
+- **Option-A-Absicherung für künftige Sprachen**: `pre_push_check.py`, `bump_version.py` und `languages.mjs` verlangen kanonische Release Notes für `DE` und `EN` und stellen sicher, dass neu aktivierte Sprachen gültige Menü- und Einstellungslinks auf `/en/release-notes` (oder eigene `docs/<lang>/release-notes.md`) führen.
+
+---
+
 ## 🚀 Version 3.0.0 (December 2026)
 
 **Focus:** *Curated Bilingual Publishing (`DE` & `EN`), Archived 45 Auto-Translated Editions & PWA Forward Navigation*

@@ -3,6 +3,14 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.0.1] - 2026-12-15
+### Hinzugefügt
+- **Englische Release Notes (`docs/en/release-notes.md`)**: Vollständige englische Versionshistorie (`v3.0.0` bis `v1.6.0`) inklusive Kuratoren-Aufruf (`webmaster@birchville.cc`).
+- **Option-A-Absicherung (`pre_push_check.py`, `bump_version.py`, `languages.mjs`)**: Verlangt kanonische `release-notes.md` für `DE` und `EN` und prüft bzw. korrigiert Menü-, Sidebar- und Settings-Links für aktive und künftig aktivierte Sprachen auf `/en/release-notes` (oder eigene `docs/<lang>/release-notes.md`).
+
+### Behoben
+- **Englische Release-Notes-Links (`docs/.vitepress/locales/en.mjs`, `docs/en/settings.md`)**: Links unter `Credits`, `Legal` und in den Einstellungen auf `/en/release-notes` korrigiert.
+
 ## [3.0.0] - 2026-12-11
 ### Geändert (Breaking)
 - **Kuratierte Publikation (`DE` & `EN`)**: `ACTIVE_LOCALES` und `DEFAULT_LOCALES` in `docs/.vitepress/languages.mjs` auf `['de', 'en']` beschränkt; `config.mjs` schliesst alle 45 archivierten Sprachen (`ARCHIVED_LOCALES`) aus Build, Suche und PWA-Manifesten aus.

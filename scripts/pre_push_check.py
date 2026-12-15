@@ -500,8 +500,60 @@ def get_active_locales_from_config():
     return get_locales_from_config()
 
 
+def _release_notes_md_for_link(link: str) -> Path | None:
+    """Löst einen VitePress-Release-Notes-Link zur zugehörigen Markdown-Datei auf."""
+    cleaned = link.split('#', 1)[0].split('?', 1)[0].strip()
+    if cleaned.endswith('.html'):
+        cleaned = cleaned[:-5]
+    cleaned = cleaned.rstrip('/')
+    if cleaned == '/release-notes':
+        return ROOT / 'docs' / 'release-notes.md'
+    m = re.match(r'^/([A-Za-z0-9-]+)/release-notes$', cleaned)
+    if m:
+        return ROOT / 'docs' / m.group(1) / 'release-notes.md'
+    return None
+
+
+def _validate_release_notes_links(
+    file_path: Path,
+    loc: str,
+    pattern: str,
+    require_link: bool,
+    missing_hint: str,
+    broken_hint: str,
+) -> str | None:
+    """Prüft Release-Notes-Links und Option-A-Zieltreue in einer Locale-Config oder Settings-Datei."""
+    if not file_path.exists():
+        return None
+    rel_path = file_path.relative_to(ROOT) if file_path.is_relative_to(ROOT) else file_path
+    links = re.findall(pattern, file_path.read_text('utf-8'))
+    if require_link and not links:
+        return f"Release-Notes-Link fehlt in {rel_path} ({missing_hint})"
+    allowed_targets = (
+        {ROOT / 'docs' / 'release-notes.md'}
+        if loc == 'de'
+        else {ROOT / 'docs' / loc / 'release-notes.md', ROOT / 'docs' / 'en' / 'release-notes.md'}
+    )
+    for link in links:
+        if link.startswith(('http://', 'https://')):
+            continue
+        target = _release_notes_md_for_link(link)
+        if target is None or not target.exists():
+            target_desc = str(target.relative_to(ROOT)) if target else link
+            return (
+                f"Defekter Release-Notes-Link '{link}' in {rel_path}: "
+                f"{target_desc} existiert nicht ({broken_hint})"
+            )
+        if target not in allowed_targets:
+            return (
+                f"Unzulässiges Release-Notes-Ziel '{link}' in {rel_path} "
+                f"(für Locale '{loc}': {broken_hint})"
+            )
+    return None
+
+
 def check_release_version():
-    """Prüft ob die Version aus package.json in den aktiven index.md/settings.md sowie release-notes.md eingetragen ist."""
+    """Prüft Version und Option-A-Linkintegrität für aktive index.md, settings.md, locales/*.mjs und release-notes.md."""
     import json
     pkg_path = ROOT / 'package.json'
     if not pkg_path.exists():
@@ -511,17 +563,60 @@ def check_release_version():
         version = pkg_data.get('version', '')
         if not version: return None
         
-        # 1. Check release notes
-        rel_notes = ROOT / 'docs/release-notes.md'
-        if rel_notes.exists():
-            txt = rel_notes.read_text('utf-8')
-            if f"Version {version}" not in txt and f"v{version}" not in txt:
-                return f"Version {version} fehlt in docs/release-notes.md (Release Notes nicht nachgetragen!)"
+        active_locales = get_active_locales_from_config()
+
+        # 1. Check release notes (DE and EN are canonically required; other active locales if present)
+        required_rn_locales = ['de', 'en']
+        check_rn_locales = required_rn_locales + [
+            loc for loc in active_locales if loc not in required_rn_locales
+        ]
+        for loc in check_rn_locales:
+            base_dir = ROOT / 'docs' if loc == 'de' else ROOT / 'docs' / loc
+            rel_notes = base_dir / 'release-notes.md'
+            rel_path = rel_notes.relative_to(ROOT)
+            if loc in required_rn_locales and not rel_notes.exists():
+                return f"{rel_path} fehlt (kanonische Release Notes für DE/EN erforderlich!)"
+            if rel_notes.exists():
+                txt = rel_notes.read_text('utf-8')
+                if f"Version {version}" not in txt and f"v{version}" not in txt:
+                    return f"Version {version} fehlt in {rel_path} (Release Notes nicht nachgetragen!)"
+
+        # 2. Check release-notes link integrity in active locale configs and settings pages
+        for loc in active_locales:
+            fallback_target = '/release-notes' if loc == 'de' else '/en/release-notes'
+            loc_cfg = ROOT / 'docs' / '.vitepress' / 'locales' / f'{loc}.mjs'
+            loc_broken_hint = (
+                f"bitte auf '{fallback_target}' verlinken"
+                if loc in ('de', 'en')
+                else f"bitte auf '{fallback_target}' verlinken oder docs/{loc}/release-notes.md anlegen"
+            )
+            err = _validate_release_notes_links(
+                loc_cfg,
+                loc,
+                r"['\"]([^'\"]*release-notes[^'\"]*)['\"]",
+                require_link=True,
+                missing_hint=f"bitte Menü-/Sidebar-Eintrag auf '{fallback_target}' ergänzen",
+                broken_hint=loc_broken_hint,
+            )
+            if err:
+                return err
+
+            base_dir = ROOT / 'docs' if loc == 'de' else ROOT / 'docs' / loc
+            err = _validate_release_notes_links(
+                base_dir / 'settings.md',
+                loc,
+                r'\(([^)]*release-notes[^)]*)\)',
+                require_link=False,
+                missing_hint=f"bitte Link auf '{fallback_target}' ergänzen",
+                broken_hint=f"bitte auf '{fallback_target}' umstellen oder 'python3 scripts/bump_version.py' ausführen",
+            )
+            if err:
+                return err
                 
-        # 2. Check index.md and settings.md for ACTIVE_LOCALES only
+        # 3. Check index.md and settings.md for ACTIVE_LOCALES only
         ver_tag = f"v{version}"
         outdated = []
-        for loc in get_active_locales_from_config():
+        for loc in active_locales:
             base_dir = ROOT / 'docs' if loc == 'de' else ROOT / 'docs' / loc
             for fname in ('index.md', 'settings.md'):
                 p = base_dir / fname

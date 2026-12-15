@@ -21,7 +21,7 @@ export const en = {
         text: 'Credits',
         items: [
           { text: 'Legal Notice & Citation', link: '/en/impressum' },
-          { text: 'Release Notes', link: '/release-notes' },
+          { text: 'Release Notes', link: '/en/release-notes' },
           { text: 'Image Licenses', link: '/en/licenses' }
         ]
       },
@@ -42,7 +42,7 @@ export const en = {
       { text: 'Exercises', collapsed: true, items: [] },
       { text: 'Legal', collapsed: true, items: [
           { text: 'Legal Notice & Citation', link: '/en/impressum' },
-          { text: 'Release Notes', link: '/release-notes' },
+          { text: 'Release Notes', link: '/en/release-notes' },
           { text: 'Image Licenses', link: '/en/licenses' },
       ]}
     ],
