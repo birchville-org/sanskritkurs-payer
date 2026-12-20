@@ -31,5 +31,5 @@ Weitere **45 Sprachen** liegen im Repository als vollständige automatische Übe
 - **Kuratierung, Bemerkungen & Kontakt**: [webmaster@birchville.cc](mailto:webmaster@birchville.cc)
 - **Open-Source-Editor Zentauri**: Standalone Markdown-Editor auf [GitHub](https://github.com/birchville-org/zentauri)
 - **Archivierte Übersetzungen & Quellcode**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
-- **Aktuelle Version**: v3.0.1
+- **Aktuelle Version**: v3.1.0
 :::

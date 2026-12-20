@@ -3,6 +3,16 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.1.0] - 2026-12-20
+### Hinzugefügt
+- **Wörterbuch-Abfrage per Textmarkierung (`PayerMwPopup.vue`, `mw-lookup.js`)**: Schwebende Pill unterhalb markierter Sanskrit-Wörter auf allen `.vp-doc`-Seiten (inkl. Touch-Balken und `Alt+M`-Shortcut) sowie parallele Inline-Abfragen an Cologne `MW` + `PW` (plus `PWG`, `CCS`, `MD`, `AP90` per Chip), Session-Cache und klickbare Stammvorschläge bei flektierten Formen.
+- **Schriftumwandlung in der Suchleiste (`mw-lookup.js`, `PayerMwPopup.vue`)**: Konvertierungs-Buttons (`IAST ⇄ देव` / `⌥⌘D`, `HK ⇄ देव` / `⌥⌘H`, `HK → IAST`), reine Devanāgarī/IAST/HK/SLP1-Transliteration und HK-Erkennung im Suchfeld.
+- **Konfigurierbare Wörterbuch-Quellen (`PayerDictionarySettings.vue`, `dict-settings.js`, `PayerLanguageSettings.vue`)**: Auswahl paralleler Cologne-Wörterbücher und konfigurierbarer externer Link-Vorlagen (`{native}`, `{translit}`, `{hk}`, `{slp1}`, `{query}`) unter `#dictionaries` mit `Testen ↗`- / `Test ↗`-Button, `NWS Halle` und referer-sicherem `DCS`-Link samt automatischer Zwischenablage-Kopie.
+- **Automatisierte Tests (`scripts/tests/mw_lookup.test.mjs`)**: 16 `node --test`-Prüfungen für Normalisierung, Transliteration, Stammvorschläge, Cologne-URLs und Vorlagen-Validierung.
+
+### Geändert
+- **Service Worker (`docs/public/sw.js`)**: `CACHE_VERSION` auf `payer-v31-r1` erhöht.
+
 ## [3.0.1] - 2026-12-15
 ### Hinzugefügt
 - **Englische Release Notes (`docs/en/release-notes.md`)**: Vollständige englische Versionshistorie (`v3.0.0` bis `v1.6.0`) inklusive Kuratoren-Aufruf (`webmaster@birchville.cc`).

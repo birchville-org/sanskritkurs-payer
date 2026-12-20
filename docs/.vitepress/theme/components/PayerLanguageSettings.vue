@@ -99,6 +99,8 @@
       {{ progressMessage }}
     </div>
 
+    <PayerDictionarySettings :locale="currentLocale" />
+
     <div class="settings-group install-section">
       <h3 class="locale-group-title">{{ t.installSectionTitle }}</h3>
       
@@ -171,6 +173,7 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { withBase } from 'vitepress'
 import { ALL_LOCALES, getActiveLocales, setActiveLocales } from '../lang-settings.js'
+import PayerDictionarySettings from './PayerDictionarySettings.vue'
 import {
   subscribe as subscribeInstall,
   getDeferredPrompt,

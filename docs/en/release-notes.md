@@ -8,6 +8,19 @@ description: Overview of updates, new features, and technical enhancements in th
 
 Overview of releases, new features, and technical optimizations in the Sanskrit Course platform.
 
+## 🚀 Version 3.1.0 (December 2026)
+
+**Focus:** *Multi-Dictionary Selection Lookup, Script Transformation & Configurable External Portals*
+
+### ✨ Features & Updates
+- **Text Selection Dictionary Popup**: Highlighting a Sanskrit word (Devanāgarī including `⟪…⟫` or IAST across all `.vp-doc` pages) displays a compact pill below the selection (`Alt+M` / bottom bar on touch devices) that opens the dictionary popup; existing glossary links share the same view.
+- **Parallel Cologne Lookups**: `PayerMwPopup.vue` and `mw-lookup.js` query **Monier-Williams (`mw`, EN)** and **Böhtlingk St. Petersburg Dictionary (`pw`, DE)** in parallel by default, with `PWG`, `CCS`, `MD`, and `AP90` toggle chips in the header, an in-memory session cache, request cancellation, and clickable base-stem chips for inflected forms (`not found`).
+- **HK / Devanāgarī / IAST Conversion in Search Input**: Interactive input conversion via `IAST ⇄ देव` (`⌥⌘D`), `HK ⇄ देव` (`⌥⌘H`), and `HK → IAST`, plus automatic Harvard-Kyoto detection on search submit (`kRSNa`, `nArAyaNa`).
+- **Configurable External Portal Links (`PayerDictionarySettings.vue`)**: Manage active Cologne dictionaries and custom portal templates under `/en/settings#dictionaries` with Alexis-compatible placeholders (`{native}`, `{translit}`, `{hk}`, `{slp1}`, `{query}`), explicit `Test ↗` button, `NWS Halle`, and referer-safe `DCS` link with automatic clipboard copy.
+- **Service Worker**: Bumped `CACHE_VERSION` to `payer-v31-r1`.
+
+---
+
 ## 🚀 Version 3.0.1 (December 2026)
 
 **Focus:** *English Release Notes (`/en/release-notes`) & Option-A Release-Notes Safeguard*
