@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Automated Mobile Layout & Link Auditor for Sanskritkurs Payer.
-Runs on nataraja self-hosted runner to audit internal links, PWA manifests, and mobile table layout.
+Runs on gh-runner.local self-hosted runner to audit internal links, PWA manifests, and mobile table layout.
 """
 import os
 import sys
 import re
+import socket
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -14,7 +15,7 @@ ROOT = Path(__file__).parent.parent
 DOCS = ROOT / "docs"
 
 def audit_links_and_pwa():
-    print("📱 Running Mobile Layout & Link Auditor on nataraja...")
+    print(f"📱 Running Mobile Layout & Link Auditor on {socket.gethostname()}...")
     errors = []
     
     # 1. Check PWA Manifest

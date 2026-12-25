@@ -8,7 +8,7 @@ Das offizielle technische Wiki des Projekts **Sanskritkurs Payer** wird als eige
 
 ### 1. [Systemarchitektur & Multi-Node-Topologie](system-architecture.md)
 *Original im Wiki: `System-Architecture.md`*  
-Umfassende Architekturspezifikation zur Hardware-Aufteilung über drei Knoten (**Workstation: `nike.local`**, **`nyx.local` LLM-Inferenz** und **`nataraja.local` Linux-Server/Runner**), inklusive Mermaid-Netzwerkdiagramm, Staging-Umgebung und Concurrency-Modell.
+Umfassende Architekturspezifikation zur Hardware-Aufteilung über vier Knoten (**Workstation: `nike.local`**, **`nyx.local` LLM-Inferenz**, **`gh-runner.local` CI Runner** und **`payer-staging.local` Staging-Webserver**), inklusive Mermaid-Netzwerkdiagramm, Staging-Umgebung und Concurrency-Modell.
 
 ### 2. [KI-Translationsmethoden & Weg B](ai-translation.md)
 *Original im Wiki: `AI-Translation-Methods.md`*  

@@ -39,7 +39,7 @@
         <span class="quick-card-title">Systemarchitektur</span>
       </div>
       <div class="quick-card-body">
-        Verteilte 3-Node-Topologie mit Workstation (`nike`), LLM-Server (`nyx`) und Staging/Runner (`nataraja`).
+        Verteilte 4-Node-Topologie mit Workstation (`nike`), LLM-Server (`nyx`), Runner (`gh-runner`) und Staging (`payer-staging`).
       </div>
     </div>
     <div class="quick-card-action">
@@ -88,7 +88,7 @@
 
 ## 🌟 Über das Projekt
 
-Der von **Prof. Dr. Alois Payer** verfasste Sanskritkurs gehört zu den fundiertesten und didaktisch anspruchsvollsten deutschsprachigen Lehrwerken für das klassische Sanskrit. Er zeichnet sich durch außergewöhnliche grammatikalische Präzision, ausführliche Übungen und reichhaltige philologische Erläuterungen aus.
+Der von **Prof. Dr. Alois Payer** verfasste Sanskritkurs gehört zu den fundiertesten und didaktisch anspruchsvollsten deutschsprachigen Lehrwerken für das klassische Sanskrit. Er zeichnet sich durch aussergewöhnliche grammatikalische Präzision, ausführliche Übungen und reichhaltige philologische Erläuterungen aus.
 
 Das Projekt **Sanskritkurs Payer** überführt dieses historische Werk aus dem statischen HTML-Zustand der 1990er Jahre in ein modernes, hochperformantes digitales Ökosystem:
 - **Algorithmisches Bereinigen & Standardisieren:** Konvertierung alter HTML-Seiten in valides, strukturiertes Markdown mit typografischen Erweiterungen (`markdown-it-extensible`).
@@ -124,7 +124,7 @@ Das Projekt **Sanskritkurs Payer** überführt dieses historische Werk aus dem s
 ## 🗺️ Dokumentationsübersicht
 
 1. **[Systemarchitektur](system-architecture.md):**  
-   Die verteilte 3-Node-Topologie (Workstation `nike.local`, LLM-Server `nyx.local`, Staging/Runner `nataraja.local`), Mermaid-Systemdiagramm und Concurrency-Modell.
+   Die verteilte 4-Node-Topologie (Workstation `nike.local`, LLM-Server `nyx.local`, CI Runner `gh-runner.local`, Staging `payer-staging.local`), Mermaid-Systemdiagramm und Concurrency-Modell.
 2. **[KI-Translations-Pipeline](ai-translation.md):**  
    Das Weg-B-Übersetzungskonzept, Translation Memory (TM) mit MD5-Hashing, Devanāgarī-Schutzfilter und 3-Stufen-Modell (Lokal, Sonnet, Gemini).
 3. **[Sprachauswahl & Kriterien](languages.md):**  

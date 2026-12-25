@@ -8,7 +8,7 @@ The official technical wiki for the **Sanskritkurs Payer** project is maintained
 
 ### 1. [System Architecture & Multi-Node Topology](system-architecture.md)
 *Wiki Original: `System-Architecture.md`*  
-Comprehensive architectural specification covering hardware distribution across three dedicated nodes (**Workstation: `nike.local`**, **`nyx.local` LLM engine**, and **`nataraja.local` Linux server/runner**), complete with Mermaid topology diagrams, staging servers, and concurrency models.
+Comprehensive architectural specification covering hardware distribution across four dedicated nodes (**Workstation: `nike.local`**, **`nyx.local` LLM engine**, **`gh-runner.local` CI runner**, and **`payer-staging.local` staging web server**), complete with Mermaid topology diagrams, staging environment, and concurrency models.
 
 ### 2. [AI Translation Methods & Weg B Pipeline](ai-translation.md)
 *Wiki Original: `AI-Translation-Methods.md`*  

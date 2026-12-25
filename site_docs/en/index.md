@@ -39,7 +39,7 @@
         <span class="quick-card-title">System Architecture</span>
       </div>
       <div class="quick-card-body">
-        Distributed 3-node topology with workstation (`nike`), dedicated LLM server (`nyx`), and staging runner (`nataraja`).
+        Distributed 4-node topology with workstation (`nike`), LLM server (`nyx`), CI runner (`gh-runner`), and staging (`payer-staging`).
       </div>
     </div>
     <div class="quick-card-action">
@@ -124,7 +124,7 @@ The **Sanskritkurs Payer** project transitions this academic resource from stati
 ## 🗺️ Documentation Overview
 
 1. **[System Architecture](system-architecture.md):**  
-   Distributed 3-node topology (Workstation `nike.local`, LLM engine `nyx.local`, Staging/Runner `nataraja.local`), Mermaid system diagrams, and concurrency constraints.
+   Distributed 4-node topology (Workstation `nike.local`, LLM engine `nyx.local`, CI runner `gh-runner.local`, Staging host `payer-staging.local`), Mermaid system diagrams, and concurrency constraints.
 2. **[AI Translation Pipeline](ai-translation.md):**  
    The Weg B translation strategy, Translation Memory (TM) with MD5 hashing, Devanāgarī protection filters, and 3-stage model hierarchy (Local, Sonnet, Gemini).
 3. **[Language Selection & Criteria](languages.md):**  

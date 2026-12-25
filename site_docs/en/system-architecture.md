@@ -2,7 +2,7 @@
 
 ## 1. Overview & Objectives
 
-The **Payer Sanskritkurs Translation & Publishing System** is built on a distributed 3-node topology designed for zero-cost local AI inference, continuous quality assurance, and automated web publishing.
+The **Payer Sanskritkurs Translation & Publishing System** is built on a distributed 4-node topology designed for zero-cost local AI inference, continuous quality assurance, separated CI execution, and automated HTTP staging.
 
 By physically decoupling **interactive pair-programming**, **compute-heavy LLM inference**, and **CI/CD background builds**, the architecture maximizes throughput, guarantees stability, and prevents memory deadlocks.
 
@@ -26,18 +26,21 @@ flowchart TB
         MODEL["Qwen3.6-35B-A3B-4bit-DWQ\n(24GB VRAM allocated)"]
     end
 
-    subgraph Nataraja["☸️ Nataraja (Pop!_OS Intel Mac - nataraja.local, 32GB RAM)"]
-        GHR["GitHub Self-Hosted Runner (nataraja)"]
-        DOCKER["Docker Staging Web Server\n• Public: Port 8080\n• Author: Port 8081"]
-        OLLAMA["Ollama Server (Port 11434)\n• qwen2.5:7b"]
+    subgraph GhRunner["⚙️ GH Runner (LXC 110 Debian 13 - gh-runner.local, 24GB RAM)"]
+        GHR["GitHub Self-Hosted Runner (gh-runner-pve4)"]
+        UVPY["Toolchain: uv (Python 3.12) & Node 20"]
         AUDIT["Mobile Link Auditor & Quality Scorer"]
         VAULT["TM Cache & Session Vault"]
+    end
+
+    subgraph Staging["🌐 Payer Staging (LXC 111 Debian 13 - payer-staging.local, 1GB RAM)"]
+        NGINX["Native Nginx Web Server\n• Docroot: /srv/staging/sanskritkurs-payer/dist-public\n• HTTP: Port 8080"]
     end
 
     subgraph GitHub["☁️ GitHub Remote"]
         GH_REPO["birchville-org/sanskritkurs-payer (main)"]
         GHCR["GitHub Container Registry (ghcr.io)"]
-        GH_PAGES["GitHub Pages (Documentation)"]
+        GH_PAGES["GitHub Pages (ubuntu-latest deploy.yml)"]
     end
 
     IDE -->|Local Development| SSD
@@ -45,14 +48,17 @@ flowchart TB
     GIT -->|HTTP Chunks / Weg B| MLX
     MLX -->|Inference| MODEL
     GH_REPO -->|Long-Polling WebSocket| GHR
-    GHR -->|VitePress Build (38 Locales)| DOCKER
+    GHR -->|VitePress Build DE/EN| UVPY
     GHR -->|Quality Audit| AUDIT
     GHR -->|Backup Vaulting| VAULT
-    GHR -->|Push Multi-Arch Images| GHCR
+    GHR -->|rsync over SSH| NGINX
+    GH_REPO -->|Tags vX.Y.Z via ubuntu-latest| GHCR
+    GH_REPO -->|Tags vX.Y.Z via ubuntu-latest| GH_PAGES
 
     style Workstation fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
     style Nyx fill:#fff3e0,stroke:#f57c00,stroke-width:2px
-    style Nataraja fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style GhRunner fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Staging fill:#ede7f6,stroke:#5e35b1,stroke-width:2px
     style GitHub fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
 ```
 
@@ -71,13 +77,19 @@ flowchart TB
 - **Model:** `Qwen3.6-35B-A3B-4bit-DWQ` (dedicated 24 GB VRAM allocation).
 - **Throughput:** Delivers consistent ~20–22 tokens/sec for chunk sizes under 1,500 characters without thermal throttling.
 
-### Node 3: Linux Server & Runner (`nataraja.local`)
-- **Hardware:** Apple Intel Mac (Quad-Core i7, 32 GB RAM) running Pop!_OS Linux.
-- **Role:** CI/CD backbone, Docker staging server, and GitHub self-hosted runner.
+### Node 3: CI Runner (`gh-runner.local`)
+- **Hardware:** Debian 13 (trixie) Proxmox LXC 110 (6 vCPU, 24 GB RAM, `192.168.1.41`).
+- **Role:** Dedicated self-hosted GitHub Actions Runner (`gh-runner-pve4`, labels `[self-hosted, linux, x64]`).
 - **Responsibilities:**
-  - Multi-locale VitePress full build (38 locales under 32 GB swap).
-  - Staging servers on Port 8080 (Public) and Port 8081 (Author/Review).
-  - Automated Translation Memory backup routines and snapshot vaults.
+  - Integrity and unit test checks (`pre_push_check.py`, `node --test`) plus VitePress public build (`DE` & `EN`) via `uv` (Python 3.12) and Node 20.
+  - Deploy static artifacts to `deploy@payer-staging.local` via `rsync` over SSH and verify HTTP 200 responses.
+  - Mobile/link auditing (`audit_mobile_links.py`), translation quality scoring, and automated TM backups (`/home/marco/payer_backups`).
+  - Release workflows (`deploy.yml` for multi-arch Docker & GitHub Pages, `docs.yml` for MkDocs) remain hosted on `ubuntu-latest`.
+
+### Node 4: Live-Staging Server (`payer-staging.local`)
+- **Hardware:** Debian 13 (trixie) Proxmox LXC 111 (1 GB RAM, `192.168.1.42`).
+- **Role:** Dedicated staging web server running native Nginx on Port `8080`.
+- **Configuration:** Serves `/srv/staging/sanskritkurs-payer/dist-public` and accepts `rsync` updates over SSH via an unprivileged `deploy` account (`http://payer-staging.local:8080`).
 
 ---
 

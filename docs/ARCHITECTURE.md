@@ -4,7 +4,7 @@
 
 The **Payer Sanskritkurs Translation & Publishing System** is a distributed, multi-node architecture designed for high-performance AI translation, continuous quality assurance, and automated web publishing.
 
-The system decouples **interactive development/pair-programming**, **heavy LLM inference**, and **CI/CD background builds** across three dedicated nodes in the local network.
+The system decouples **interactive development/pair-programming**, **heavy LLM inference**, **CI execution**, and **live HTTP staging** across four dedicated nodes in the local network.
 
 > [!IMPORTANT]
 > All automated translation tasks adhere strictly to the **Single-Process Constraint** (`ps aux | grep lan_translate`) to guarantee 100% VRAM efficiency and maximum throughput (~20 t/s) on `nyx.local`.
@@ -26,17 +26,21 @@ flowchart TB
         MODEL["Qwen3.6-35B-A3B-4bit-DWQ\n(24GB allocated)"]
     end
 
-    subgraph Nataraja["☸️ Nataraja (Pop!_OS Intel Mac - nataraja.local, 32GB RAM)"]
-        GHR["GitHub Self-Hosted Runner (nataraja)"]
-        DOCKER["Docker Staging Web Server\n• Public: Port 8080"]
-        OLLAMA["Ollama Server (Port 11434)\n• qwen2.5:7b"]
+    subgraph GhRunner["⚙️ GH Runner (LXC 110 Debian 13 - gh-runner.local, 6 vCPU, 24GB RAM)"]
+        GHR["GitHub Self-Hosted Runner (gh-runner-pve4)"]
+        UVPY["Toolchain: uv (Python 3.12) & Node 20"]
         AUDIT["Mobile Link Auditor & Quality Scorer\n• audit_mobile_links.py\n• score_translation_quality.py"]
         VAULT["TM Cache & Session Vault\n(/home/marco/payer_backups)"]
+    end
+
+    subgraph Staging["🌐 Payer Staging (LXC 111 Debian 13 - payer-staging.local, 1GB RAM)"]
+        NGINX["Native Nginx Web Server\n• /srv/staging/sanskritkurs-payer/dist-public\n• HTTP: Port 8080"]
     end
 
     subgraph GitHub["☁️ GitHub Remote"]
         GH_REPO["birchville-org/sanskritkurs-payer (main)"]
         GHCR["GitHub Container Registry (ghcr.io)"]
+        GH_PAGES["GitHub Pages (ubuntu-latest deploy.yml)"]
     end
 
     %% Interactions & Styling
@@ -45,14 +49,17 @@ flowchart TB
     GIT -->|HTTP Chunks / Weg B| MLX
     MLX -->|Inference| MODEL
     GH_REPO -->|Long-Polling WebSocket| GHR
-    GHR -->|Build VitePress DE/EN| DOCKER
+    GHR -->|Build VitePress DE/EN| UVPY
     GHR -->|Execute Mobile & Quality Audit| AUDIT
     GHR -->|Create Backups| VAULT
-    GHR -->|Build & Push Multi-Arch Images| GHCR
+    GHR -->|rsync over SSH deploy@payer-staging.local| NGINX
+    GH_REPO -->|Tags vX.Y.Z on ubuntu-latest| GHCR
+    GH_REPO -->|Tags vX.Y.Z on ubuntu-latest| GH_PAGES
 
     style Workstation fill:#03192e,color:#fff,stroke:#48626e,stroke-width:2px
     style Nyx fill:#241500,color:#fff,stroke:#e67e22,stroke-width:2px
-    style Nataraja fill:#1b4332,color:#fff,stroke:#2d6a4f,stroke-width:2px
+    style GhRunner fill:#1b4332,color:#fff,stroke:#2d6a4f,stroke-width:2px
+    style Staging fill:#1e3a5f,color:#fff,stroke:#48626e,stroke-width:2px
     style GitHub fill:#2d3748,color:#fff,stroke:#4a5568,stroke-width:2px
 ```
 
@@ -64,7 +71,8 @@ flowchart TB
 | :--- | :--- | :--- | :--- |
 | **nike.local** | macOS (Apple Silicon M2, 24GB Unified Memory/VRAM) | • Interactive Pair Programming with Antigravity IDE<br>• Code Editing & Git Control<br>• Translation Runner Trigger (`lan_translate.py`) | Local NVMe (`/Volumes/SanDisk1TB/proj/Payer`) |
 | **nyx.local** | macOS (MacBook Air M4, 32GB Unified Memory/VRAM) | • Dedicated 35B Heavy LLM Mass Translation Server<br>• Zero-Cost Local Inference (~20 tokens/sec) | `http://nyx.local:8000` |
-| **nataraja.local** | Pop!_OS 24.04 Linux (Intel Core i7-8700B, 32GB RAM, NVMe SSD) | • GitHub Self-Hosted Runner (`nataraja`)<br>• VitePress Quality Gate & Build Server<br>• Local Live-Staging Container Host (Public :8080)<br>• Mobile Link Auditor & Quality Benchmark Engine<br>• Auxiliary Ollama LLM Server<br>• Automated TM & Session Vault Manager | • SSH: `marco@nataraja.local`<br>• Public Staging: `http://nataraja.local:8080`<br>• Ollama: `http://nataraja.local:11434` |
+| **gh-runner.local** | Debian 13 (trixie) Proxmox LXC 110 (6 vCPU, 24GB RAM) | • GitHub Self-Hosted Runner (`gh-runner-pve4`, labels `self-hosted, linux, x64`)<br>• VitePress Quality Gate & Build Server (`uv` Python 3.12 + Node 20)<br>• Mobile Link Auditor & Quality Benchmark Engine<br>• Automated TM & Session Vault Manager | • IP / SSH: `marco@gh-runner.local` (`192.168.1.41`) |
+| **payer-staging.local** | Debian 13 (trixie) Proxmox LXC 111 (1GB RAM) | • Dedicated Live-Staging HTTP Host<br>• Native Nginx serving `/srv/staging/sanskritkurs-payer/dist-public` on Port 8080<br>• Least-privilege SSH `deploy` target (`rsync` only) | • SSH: `deploy@payer-staging.local` (`192.168.1.42`)<br>• Public Staging: `http://payer-staging.local:8080` |
 
 ---
 
@@ -77,19 +85,20 @@ flowchart TB
 - **Force Session (Weg B)**: Full fresh translations (`-f`) bypass legacy cached fallbacks.
 
 ### 4.2. CI/CD Quality Gate & Staging Pipeline (`ci.yml`)
-When code is pushed to `main`:
-1. **GitHub Runner Event**: GitHub triggers `ci.yml` via outbound long-polling to `nataraja`.
-2. **Integrity Validation**: Runs `python3 scripts/pre_push_check.py` to enforce zero-HTML, YAML frontmatter, container boundaries (`::::`), and QA dropdown parity.
-3. **Curated Site Generation**: Compiles VitePress (`DE` & `EN` published via `ACTIVE_LOCALES`; 45 automated translations archived in-repo) utilizing 32GB physical RAM on Nataraja.
-4. **Live Staging Container**: Restarts Nginx container `payer-staging` (Port 8080).
-5. **Mobile & Link Audit**: Executes `scripts/audit_mobile_links.py` to verify internal links and PWA manifest integrity.
-6. **Quality Benchmark**: Executes `scripts/score_translation_quality.py` to compute Devanāgarī preservation ratios.
-7. **Auxiliary QA & Remnant Scan**: Executes `scripts/qa_german_remnants.py`.
-8. **Vault Archiving**: Archives `.payer/tm/` to ``/home/marco/payer_backups/tm_backup_<timestamp>.tar.gz``.
+When code is pushed to `main` (or triggered via `workflow_dispatch`):
+1. **GitHub Runner Event**: GitHub dispatches `ci.yml` via outbound long-polling to `gh-runner-pve4` (`gh-runner.local`).
+2. **Environment Provisioning**: Sets up `uv` + Python 3.12 (with `lingua-language-detector`) and Node 20 (`npm ci`).
+3. **Integrity & Unit Validation**: Runs `python3 scripts/pre_push_check.py` (zero-HTML, YAML frontmatter, container boundaries `::::`, QA dropdown parity) and `node --test scripts/tests/*.test.mjs`.
+4. **Curated Site Generation**: Compiles VitePress (`DE` & `EN` published via `ACTIVE_LOCALES`; 45 automated translations archived in-repo) with `NODE_OPTIONS=--max-old-space-size=16384`.
+5. **Live Staging Deployment**: Synchronizes `docs/.vitepress/dist-public/` via `rsync` over SSH (`deploy@payer-staging.local:/srv/staging/sanskritkurs-payer/dist-public/`) and verifies HTTP 200 on `http://payer-staging.local:8080/` and `/en/`.
+6. **Mobile & Link Audit**: Executes `scripts/audit_mobile_links.py` to verify internal links and PWA manifest integrity.
+7. **Quality Benchmark**: Executes `scripts/score_translation_quality.py` to compute Devanāgarī preservation ratios.
+8. **Auxiliary QA & Remnant Scan**: Executes `scripts/qa_german_remnants.py -l en`.
+9. **Vault Archiving**: Archives `.payer/tm/` to ``/home/marco/payer_backups/tm_backup_<timestamp>.tar.gz``.
 
 ### 4.3. Release Pipeline (`deploy.yml`)
-When an official release tag (e.g. `v1.10.0`) is pushed:
-1. Multi-platform Docker builds for `linux/amd64` and `linux/arm64` pushed to `ghcr.io`.
+When an official release tag (e.g. `v3.1.0`) is pushed:
+1. GitHub-hosted `ubuntu-latest` runners build multi-platform Docker images (`linux/amd64`, `linux/arm64`) for `ghcr.io` and deploy VitePress + MkDocs (`/dev-docs/`) to GitHub Pages.
 
 ---
 
@@ -110,4 +119,5 @@ When an official release tag (e.g. `v1.10.0`) is pushed:
 | **2026-08-12** | **Semantic AI Search** | Integrated `PayerSemanticSearch.vue` frontend component & pre-compiled vector index (`docs/public/vector_index.json`). | Enables instant, 100% client-side semantic vector search in browser without server dependencies. |
 | **2026-11-23** | **Search Simplification (YAGNI)** | Removed Semantic AI Search / WebGPU RAG / ONNX workers and `vector_index*.json` artifacts (~69 MB). | Keeps VitePress MiniSearch (with IAST normalization) and Grammar Index as zero-overhead lookup. |
 | **2026-12-11** | **Curated Publishing Policy** | Restricted public VitePress/PWA builds to curated `DE` & `EN` editions; archived 45 automatic translations in-place pending native-speaker specialist curation. | Reduces build artifacts by ~90% while preserving all 45 drafts for one-line re-activation in `languages.mjs`. |
+| **2026-12-25** | **Proxmox LXC Split (CI & Staging)** | Replaced `nataraja.local` with two dedicated Debian 13 Proxmox LXC hosts: `gh-runner.local` (`gh-runner-pve4`, `uv` Python 3.12 + Node 20) and `payer-staging.local` (native Nginx `:8080`, `rsync` over SSH via least-privilege `deploy` user). | Separates CI builds from HTTP staging, fixes Python 3.12 toolchain on Debian 13 via `uv`, and verifies HTTP 200 after deployment. |
 
