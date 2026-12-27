@@ -2,7 +2,7 @@
 Configuration constants, language mappings, system prompts, and localization dictionaries.
 
 SYSTEM PIPELINE INVARIANTS (Do NOT alter without explicit user review):
-1. Chunking: MAX_CHUNK = 3000 chars, break ONLY BEFORE section boundaries (##, ###), ::: containers, or | tables.
+1. Chunking: MAX_CHUNK = 1500 chars, break ONLY BEFORE section boundaries (##, ###), ::: containers, or | tables.
 2. Frontmatter: Single-pass bundled LLM call (join with \n\n), support list items (- title:, - details:).
 3. Error Isolation: Never write 'ERROR:' strings to .payer/tm/ or output markdown files.
 4. Heading Localization: Preserve target localized headings (# Урок 1, # पाठ 1), never convert back to German.
@@ -13,29 +13,64 @@ SYSTEM PIPELINE INVARIANTS (Do NOT alter without explicit user review):
 import os
 import re
 
+
+def _load_env_file(path):
+    """Populate unset os.environ variables from a dotenv-style file without overriding shell vars."""
+    if not os.path.isfile(path):
+        return
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                if line.startswith('export '):
+                    line = line[7:].strip()
+                if '=' not in line:
+                    continue
+                key, val = line.split('=', 1)
+                key = key.strip()
+                val = val.strip()
+                if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+                    val = val[1:-1]
+                if key:
+                    os.environ.setdefault(key, val)
+    except OSError:
+        pass
+
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_load_env_file(os.path.join(_REPO_ROOT, ".env"))
+_load_env_file(os.path.expanduser("~/.env.local"))
+
 LOCK_FILE_PATH = "/tmp/payer_translation_nyx.lock"
 STALE_LOCK_SEC = 1200
-API_URL = "http://nyx.local:8000/v1/chat/completions"
-MODEL = "mlx-community/Qwen3.6-35B-A3B-4bit-DWQ"
 
-SONNET_API_URL = "http://nyx.local:8000/v1/chat/completions"
-# Optional: Fallback Model if required. Right now we use the same.
-SONNET_MODEL = "mlx-community/Qwen3.6-35B-A3B-4bit-DWQ"
+NYX_API_URL = os.environ.get("NYX_API_URL", "http://nyx.local:8000/v1/chat/completions")
+NYX_MODEL = os.environ.get("NYX_MODEL", "Qwen4-35B-A3B-oQ4e-mtp")
+LOCAL_API_KEY = os.environ.get("NYX_API_KEY", "")
+
+API_URL = NYX_API_URL
+MODEL = NYX_MODEL
+
+SONNET_API_URL = NYX_API_URL
+SONNET_MODEL = NYX_MODEL
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:generateContent?key={GEMINI_API_KEY}"
-GEMINI_MODEL = "gemini-3.1-pro-preview"
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+GEMINI_FALLBACK_MODELS = list(dict.fromkeys([
+    GEMINI_MODEL,
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+]))
 
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
-OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
-OPENROUTER_MODEL = "stealth/ox-alpha"
-
-DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "ce036e22-7662-41b4-b0e0-32d7fe04f63f:fx")
-DEEPL_API_URL = "https://api-free.deepl.com/v2/translate"
+DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "")
+DEEPL_API_URL = os.environ.get("DEEPL_API_URL", "https://api-free.deepl.com/v2/translate")
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
-ANTHROPIC_MODEL = "claude-sonnet-5"
+ANTHROPIC_API_URL = os.environ.get("ANTHROPIC_API_URL", "https://api.anthropic.com/v1/messages")
+ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5")
 
 DE_FALLBACK_ALLOWED = {"rm", "grc", "el", "la"}
 

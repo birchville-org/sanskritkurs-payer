@@ -479,14 +479,6 @@ function resetLinks() {
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
-:global(.dark) .dict-feedback.is-error {
-  color: #fda4af;
-}
-
-:global(.dark) .dict-feedback.is-success {
-  color: #6ee7b7;
-}
-
 .dict-links-empty {
   padding: 0.75rem 0;
   font-size: 0.875rem;
@@ -608,11 +600,6 @@ function resetLinks() {
   transform: translateY(-1px);
 }
 
-:global(.dark) .dict-save-btn {
-  color: #0a1628;
-  background: var(--vp-c-brand-1, #eab308);
-}
-
 @media (max-width: 640px) {
   .dict-link-row {
     grid-template-columns: auto 1fr auto auto;
@@ -625,5 +612,20 @@ function resetLinks() {
   .dict-row-url {
     grid-column: 1 / 3;
   }
+}
+</style>
+
+<style>
+.dark .dict-settings-group .dict-feedback.is-error {
+  color: #fda4af;
+}
+
+.dark .dict-settings-group .dict-feedback.is-success {
+  color: #6ee7b7;
+}
+
+.dark .dict-settings-group .dict-save-btn {
+  color: #0a1628;
+  background: var(--vp-c-brand-1, #eab308);
 }
 </style>

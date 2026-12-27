@@ -7,6 +7,7 @@ import re
 import sys
 import json
 import datetime
+from . import config
 from .config import LANG_NAMES, SONNET_API_URL, SONNET_MODEL
 from .terms import DE_RESIDUE_REGEX as _DE_RESIDUE_PATTERNS
 
@@ -106,7 +107,9 @@ def sonnet_patch_residues(content: str, flagged_lines: list, target_lang: str) -
     Returns the full content with residues replaced.
     Runs 100% locally on nyx.local:8000 (0 cost).
     """
-    api_key = "local"
+    api_url = config.SONNET_API_URL
+    model = config.SONNET_MODEL
+    api_key = config.LOCAL_API_KEY
 
     lang_name = LANG_NAMES.get(target_lang, target_lang)
     lines = content.split('\n')
@@ -136,7 +139,7 @@ def sonnet_patch_residues(content: str, flagged_lines: list, target_lang: str) -
         "(5) Keep the scholarly editorial tone."
     )
     data = {
-        "model": SONNET_MODEL,
+        "model": model,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": snippet}
@@ -146,13 +149,19 @@ def sonnet_patch_residues(content: str, flagged_lines: list, target_lang: str) -
     }
 
     import subprocess as _sp
-    curl_cmd = [
-        'curl', '-s', '-X', 'POST', SONNET_API_URL,
+    curl_cmd = ['curl', '-s']
+    if any(h in api_url for h in ('localhost', '127.0.0.1', 'nyx.local', '192.168.')):
+        curl_cmd.extend(['--noproxy', '*'])
+    curl_cmd.extend([
+        '-X', 'POST', api_url,
         '-H', 'Content-Type: application/json',
-        '-H', f'Authorization: Bearer {api_key}',
+    ])
+    if api_key:
+        curl_cmd.extend(['-H', f'Authorization: Bearer {api_key}'])
+    curl_cmd.extend([
         '-H', 'HTTP-Referer: https://sanskritkurs-payer.ch',
         '-d', json.dumps(data), '--max-time', '120'
-    ]
+    ])
 
     try:
         proc = _sp.run(curl_cmd, capture_output=True, text=True, timeout=125)
@@ -163,14 +172,25 @@ def sonnet_patch_residues(content: str, flagged_lines: list, target_lang: str) -
             raise RuntimeError(f"API Error: {res['error']}")
         patched_text = res['choices'][0]['message']['content']
         if not patched_text:
-            raise ValueError("Empty or null content returned from OpenRouter choices.")
+            raise ValueError("Empty or null content returned from local patcher choices.")
     except Exception as e:
         err_str = str(e)
+        err_lower = err_str.lower()
+        is_local = any(h in api_url for h in ('localhost', '127.0.0.1', 'nyx.local', '192.168.'))
+        if is_local and (
+            "authentication_error" in err_lower
+            or "invalid api key" in err_lower
+            or "api key required" in err_lower
+            or "'code': 401" in err_str
+        ):
+            sys.stdout.write("  [!] Local LLM auth error on nyx.local — set NYX_API_KEY in .env or ~/.env.local\n")
+            sys.stdout.flush()
+            return content
         if "API Error" in err_str and ("'code': 402" in err_str or "'code': 404" in err_str or "'code': 401" in err_str):
-            sys.stdout.write(f"\n[FATAL] Unrecoverable OpenRouter API Error in patcher: {err_str}\nAborting immediately.\n")
+            sys.stdout.write(f"\n[FATAL] Unrecoverable API Error in patcher: {err_str}\nAborting immediately.\n")
             sys.stdout.flush()
             sys.exit(1)
-        sys.stdout.write(f"  [!] SONNET FALLBACK API error: {e}\n")
+        sys.stdout.write(f"  [!] Local patcher API error: {e}\n")
         sys.stdout.flush()
         return content
 

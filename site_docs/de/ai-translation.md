@@ -11,24 +11,27 @@ Das Projekt verfolgt hierbei die **Weg-B-Strategie**:
 
 ---
 
-## 2. Die 3-Stufen-Modellhierarchie
+## 2. Die 4-Stufen-Modellhierarchie
 
 Um Deadlocks zu überwinden und höchste Qualität zu garantieren, ist die Inferenz hierarchisch gegliedert:
 
 ```mermaid
 flowchart TD
     CHUNK["Text-Chunk (< 1500 Zeichen)"] --> STAGE1
-    STAGE1["Stufe 1: Qwen3.6-35B-A3B (Lokal, nyx.local)\n• 100% lokal, 0 CHF Inferenzkosten\n• ~20-22 t/s Durchsatz"]
+    STAGE1["Stufe 1: Qwen4-35B-A3B-oQ4e-mtp (Lokal, nyx.local oMLX)\n• 100% lokal, schlüssellose LAN-Inferenz\n• 0 CHF Inferenzkosten"]
     STAGE1 -->|QA Bestanden| TM["TM Cache & Ziel-Markdown"]
-    STAGE1 -->|QA Fehlgeschlagen / Deadlock| STAGE2["Stufe 2: Claude Sonnet (API)\n• Fallback bei komplexer Philologie"]
+    STAGE1 -->|QA Fehlgeschlagen / Deadlock| STAGE2["Stufe 2: Gemini Direct (API)\n• gemini-4-hydrogen -> gemini-3.8-flash -> gemini-flash-latest"]
     STAGE2 -->|QA Bestanden| TM
-    STAGE2 -->|QA Fehlgeschlagen| STAGE3["Stufe 3: Gemini 2.5 Pro (API)\n• Letzte Eskalationsstufe"]
-    STAGE3 --> TM
+    STAGE2 -->|QA Fehlgeschlagen| STAGE3["Stufe 3: DeepL API (Optional)\n• Devanāgarī-Schutzprüfung"]
+    STAGE3 -->|QA Bestanden| TM
+    STAGE3 -->|QA Fehlgeschlagen| STAGE4["Stufe 4: Claude Sonnet 5 (API)\n• Letzte Eskalationsstufe (sonst ERROR:-Abbruch)"]
+    STAGE4 --> TM
 
     style CHUNK fill:#e0f2f1,stroke:#00897b,stroke-width:2px
     style STAGE1 fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
     style STAGE2 fill:#fff3e0,stroke:#f57c00,stroke-width:2px
-    style STAGE3 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style STAGE3 fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    style STAGE4 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
     style TM fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
 ```
 
@@ -62,9 +65,9 @@ Um zu verhindern, dass LLMs Sanskrit-Begriffe versehentlich in Zielsprachen übe
 - **Devanāgarī-Tags:**
   Devanāgarī-Sequenzen werden in `⟪...⟫` gekapselt. Prompts instruieren das Modell, den Inhalt dieser Klammern unverändert zu kopieren.
 - **Signalrot-Markierungen (`:sig[...]`):**
-  Hervorhebungen von Wortbestandteilen dürfen ausschließlich auf Devanāgarī angewendet werden, niemals auf lateinischen Text.
+  Hervorhebungen von Wortbestandteilen dürfen ausschliesslich auf Devanāgarī angewendet werden, niemals auf lateinischen Text.
 - **Grammatik-Boxen (`::: grammar-box`):**
-  Verschachtelungen inkrementieren die Doppelpunkte (`:::: grammar-box`). Beispiele und Erläuterungen verbleiben außerhalb der Box in `::: indent`.
+  Verschachtelungen inkrementieren die Doppelpunkte (`:::: grammar-box`). Beispiele und Erläuterungen verbleiben ausserhalb der Box in `::: indent`.
 
 ---
 

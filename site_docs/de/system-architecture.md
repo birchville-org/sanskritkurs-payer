@@ -22,8 +22,8 @@ flowchart TB
     end
 
     subgraph Nyx["🚀 Nyx (Dedicated LLM Server - nyx.local - MacBook Air M4, 32GB VRAM)"]
-        MLX["mlx_lm.server (Port 8000)"]
-        MODEL["Qwen3.6-35B-A3B-4bit-DWQ\n(24GB VRAM allokiert)"]
+        MLX["oMLX Server (Port 8000, schlüssellos im LAN)"]
+        MODEL["Qwen4-35B-A3B-oQ4e-mtp"]
     end
 
     subgraph GhRunner["⚙️ GH Runner (LXC 110 Debian 13 - gh-runner.local, 24GB RAM)"]
@@ -73,9 +73,9 @@ flowchart TB
 
 ### Node 2: Dedicated LLM Engine (`nyx.local`)
 - **Hardware:** MacBook Air M4, 32 GB Unified Memory.
-- **Rolle:** Lokaler Inferenz-Daemon via `mlx_lm.server` (Port 8000).
-- **Modell:** `Qwen3.6-35B-A3B-4bit-DWQ` (dedizierte 24 GB VRAM-Allokation).
-- **Leistung:** Erreicht bei Chunk-Grössen unter 1.500 Zeichen konstante ~20–22 Tokens/s ohne thermisches Drosseln.
+- **Rolle:** Lokaler Inferenz-Daemon via oMLX Server (Port 8000, schlüssellose LAN-Inferenz).
+- **Modell:** `Qwen4-35B-A3B-oQ4e-mtp`.
+- **Leistung:** Konstanter lokaler Durchsatz ohne thermisches Drosseln; bei QC-Fehlschlägen Eskalation über Gemini Direct, optional DeepL und Claude Sonnet 5.
 
 ### Node 3: CI Runner (`gh-runner.local`)
 - **Hardware:** Debian 13 (trixie) Proxmox LXC 110 (6 vCPU, 24 GB RAM, `192.168.1.41`).

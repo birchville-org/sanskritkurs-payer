@@ -247,8 +247,4 @@ onUnmounted(() => {
     display: none;
   }
 }
-
-:global(html.is-embedded) .payer-pwa-nav {
-  display: none;
-}
 </style>

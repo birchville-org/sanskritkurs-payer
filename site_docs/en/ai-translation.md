@@ -11,24 +11,27 @@ The project implements the **Weg B Strategy**:
 
 ---
 
-## 2. 3-Stage Model Hierarchy
+## 2. 4-Stage Model Hierarchy
 
 To overcome edge-case deadlocks while ensuring publication-grade output, inference follows a tiered fallback structure:
 
 ```mermaid
 flowchart TD
     CHUNK["Text Chunk (< 1500 chars)"] --> STAGE1
-    STAGE1["Stage 1: Qwen3.6-35B-A3B (Local, nyx.local)\n• 100% local, zero inference cost\n• ~20-22 t/s throughput"]
+    STAGE1["Stage 1: Qwen4-35B-A3B-oQ4e-mtp (Local, nyx.local oMLX)\n• 100% local, keyless LAN inference\n• zero inference cost"]
     STAGE1 -->|QA Passed| TM["TM Cache & Target Markdown"]
-    STAGE1 -->|QA Failed / Deadlock| STAGE2["Stage 2: Claude Sonnet (API)\n• Fallback for complex philological nuances"]
+    STAGE1 -->|QA Failed / Deadlock| STAGE2["Stage 2: Gemini Direct (API)\n• gemini-4-hydrogen -> gemini-3.8-flash -> gemini-flash-latest"]
     STAGE2 -->|QA Passed| TM
-    STAGE2 -->|QA Failed| STAGE3["Stage 3: Gemini 2.5 Pro (API)\n• Final escalation stage"]
-    STAGE3 --> TM
+    STAGE2 -->|QA Failed| STAGE3["Stage 3: DeepL API (Optional)\n• Devanāgarī retention guard"]
+    STAGE3 -->|QA Passed| TM
+    STAGE3 -->|QA Failed| STAGE4["Stage 4: Claude Sonnet 5 (API)\n• Final escalation tier (else fail-fast ERROR:)"]
+    STAGE4 --> TM
 
     style CHUNK fill:#e0f2f1,stroke:#00897b,stroke-width:2px
     style STAGE1 fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
     style STAGE2 fill:#fff3e0,stroke:#f57c00,stroke-width:2px
-    style STAGE3 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style STAGE3 fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    style STAGE4 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
     style TM fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
 ```
 

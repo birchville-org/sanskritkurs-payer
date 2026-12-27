@@ -12,7 +12,7 @@ Umfassende Architekturspezifikation zur Hardware-Aufteilung über vier Knoten (*
 
 ### 2. [KI-Translationsmethoden & Weg B](ai-translation.md)
 *Original im Wiki: `AI-Translation-Methods.md`*  
-Detaillierte Dokumentation des 3-Stufen-Modells (Lokales 35B-Modell, Claude Sonnet, Gemini 2.5 Pro), Devanāgarī-Schutzfiltern, Translation-Memory-Hashing und Deadlock-Recovery.
+Detaillierte Dokumentation der 4-Stufen-Modellhierarchie (Lokales `Qwen4-35B-A3B-oQ4e-mtp`, Gemini Direct, optional DeepL, Claude Sonnet 5), Devanāgarī-Schutzfilter, Translation-Memory-Hashing und Deadlock-Recovery.
 
 ### 3. [Prof. Payers Sanskritkurs — Vision & Erbe](index.md)
 *Original im Wiki: `Prof-Payers-Sanskrit-Course.md`*  

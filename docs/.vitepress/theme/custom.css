@@ -774,7 +774,8 @@ html.is-embedded .VPNav,
 html.is-embedded .VPSidebar,
 html.is-embedded .VPLocalNav,
 html.is-embedded .VPDocFooter,
-html.is-embedded .VPFooter {
+html.is-embedded .VPFooter,
+html.is-embedded .payer-pwa-nav {
   display: none !important;
 }
 

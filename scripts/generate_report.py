@@ -24,16 +24,29 @@ DOCS = ROOT / "docs"
 REPORT_FILE = ROOT / "TRANSLATION_REPORT.md"
 CACHE_FILE = ROOT / ".last_report_cache.json"
 
-def get_top_unfinished_language(skip_langs=None):
-    """Returns the language code of the uncompleted language with the highest completion %."""
+def get_active_locales():
+    """Return curated active locales from docs/.vitepress/languages.mjs."""
+    try:
+        from sync_qa_viewer import get_locales_from_config
+        return get_locales_from_config()
+    except Exception:
+        return ["de", "en"]
+
+
+def get_top_unfinished_language(skip_langs=None, include_archived=False):
+    """Returns the language code of the uncompleted language with the highest completion %.
+
+    Defaults to curated ACTIVE_LOCALES (excluding 'de'); set include_archived=True to scan all LANG_MAP entries.
+    """
     if skip_langs is None:
         skip_langs = []
 
-    target_langs = [l[0] for l in LANG_MAP]
-
+    active_set = set(get_active_locales())
     all_rows = []
     for code, name, emoji in LANG_MAP:
-        if code == "de" or code in skip_langs or code not in target_langs:
+        if code == "de" or code in skip_langs:
+            continue
+        if not include_archived and code not in active_set:
             continue
         queue = get_translation_queue(code)
         sauber = TOTAL_MASTER - len(queue)
@@ -45,12 +58,12 @@ def get_top_unfinished_language(skip_langs=None):
     all_rows.sort(key=lambda r: (r["pct"], -r["queue_len"]), reverse=True)
     return all_rows[0]["code"]
 
-def get_next_queued_language(active_code=None, skipped_langs=None):
+def get_next_queued_language(active_code=None, skipped_langs=None, include_archived=False):
     """Returns the language code of the next language queued after active_code."""
-    skip = skipped_langs or []
+    skip = list(skipped_langs or [])
     if active_code and active_code not in skip:
         skip.append(active_code)
-    return get_top_unfinished_language(skip_langs=skip)
+    return get_top_unfinished_language(skip_langs=skip, include_archived=include_archived)
 
 def load_report_cache():
     if CACHE_FILE.exists():
@@ -255,15 +268,21 @@ def get_performance_info():
         }
     return None
 
-def generate_report():
+def generate_report(include_archived=None):
+    if include_archived is None:
+        include_archived = any(flag in sys.argv for flag in ("--all", "--include-archived", "--all-langs"))
+
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S CEST")
     active_proc = get_active_process()
     prev_cache = load_report_cache()
     prev_time = prev_cache.get("timestamp", "Unbekannt")
     prev_data = prev_cache.get("data", {})
+
+    active_set = set(get_active_locales())
+    scoped_map = LANG_MAP if include_archived else [row for row in LANG_MAP if row[0] in active_set]
     
     rows = []
-    for code, name, emoji in LANG_MAP:
+    for code, name, emoji in scoped_map:
         lang_dir = DOCS / code if code != "de" else DOCS
         if not lang_dir.exists():
             rows.append({
@@ -338,7 +357,7 @@ def generate_report():
     unfinished_rows.sort(key=lambda r: (r["pct"], -r["fallbacks"]), reverse=True)
     
     show_all = "--all" in sys.argv
-    display_rows = de_row + finished_rows + unfinished_rows if show_all else unfinished_rows
+    display_rows = (de_row + finished_rows + unfinished_rows) if (show_all or not include_archived) else unfinished_rows
     
     # Active process details
     active_lang_code = active_proc["lang"] if active_proc else (unfinished_rows[0]["code"] if unfinished_rows else None)
@@ -347,6 +366,8 @@ def generate_report():
     
     lines = []
     lines.append(f"📊 Translation Status Report (Master-Basis: {TOTAL_MASTER} Dateien)")
+    if not include_archived:
+        lines.append(f"Scope: Kuratierte aktive Sprachen ({', '.join(sorted(active_set))}) — archivierte Sprachen ausgeblendet (`--all` / `--include-archived` für alle).")
     lines.append(f"Timestamp: {timestamp}")
     if prev_time and prev_time != "Unbekannt":
         lines.append(f"Vergleich zum letzten Bericht: `{prev_time}`\n")
@@ -415,7 +436,7 @@ def generate_report():
         except Exception:
             pass
 
-    next_lang_code = get_next_queued_language(active_code, skipped_langs)
+    next_lang_code = get_next_queued_language(active_code, skipped_langs, include_archived=include_archived)
 
     for idx, r in enumerate(display_rows):
         q = r["todo_queue"]

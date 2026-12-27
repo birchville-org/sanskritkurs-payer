@@ -8,6 +8,18 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 3.1.1 (December 2026)
+
+**Focus:** *QA Viewer `View (Rendered)` & `Load from Cloud` Fixes, Vue Scoped-CSS Safety & Translation Pipeline Maintenance*
+
+### ✨ Features & Fixes
+- **QA-Viewer `View (Rendered)` Fix (`PayerPwaBack.vue`, `custom.css`, `PayerDictionarySettings.vue`)**: Vue-SFC-`:global(...)`-Regeln innerhalb von `<style scoped>` bereinigt (u. a. `html.is-embedded .payer-pwa-nav` in `custom.css` verschoben und Dark-Mode-Regeln unter `.dark .dict-settings-group` aus dem Scoped-Block herausgelöst). Dadurch verschwinden eingebettete VitePress-Seiten im rechten QA-Frame nicht mehr, und das `.dark`-Theme leckt nicht mehr auf die gesamte Seite.
+- **QA-Viewer `Load from Cloud` Fix (`qa_viewer.html`)**: Lädt Zieldateien direkt nach `3-Col Edit`, nutzt ohne aktiven Broker automatisch anonymes Lesen über die öffentliche GitHub REST API (ohne PAT-Prompt, mit UTF-8-Dekodierung via `TextDecoder` und Rate-Limit-/401-Handling), synchronisiert die Zielwahl über `getTargetLessonPath()`, wartet `window._qaBrokerReady` ab und verfolgt Frame-URLs über `loadFrameUrl()`.
+- **Service Worker (`sw.js`)**: `CACHE_VERSION` auf `payer-v31-r2` erhöht und `/api/` explizit vom Caching ausgenommen.
+- **Übersetzungspipeline & CI/CD-Split (`scripts/`, `.github/workflows/ci.yml`)**: CI/Staging auf `gh-runner.local` + `payer-staging.local` migriert; schlüssellose lokale LAN-Inferenz auf `nyx.local:8000` (`Qwen4-35B-A3B-oQ4e-mtp`); reaktivierte 4-Stufen-Fallback-Kaskade (Gemini Direct mit `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-flash-latest` statt OpenRouter, DeepL mit Devanāgarī-Guard, Claude Sonnet 5); `max_ph_retries` auf `2` sowie bei lokalem QC-Fehlschlag Cloud-Eskalation bzw. `ERROR:`-Rückgabe statt ungeprüfter Akzeptanz; Standardfokus von `generate_report.py` und `run_all_translations.sh` auf `ACTIVE_LOCALES` (`de`, `en`, Opt-in `--all`/`--include-archived`) und neue Testsuiten (`qa_viewer_and_css.test.mjs`, `test_translation_pipeline.py`).
+
+---
+
 ## 🚀 Version 3.1.0 (December 2026)
 
 **Focus:** *Multi-Dictionary Selection Lookup, Script Transformation & Configurable External Portals*

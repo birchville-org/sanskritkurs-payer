@@ -26,7 +26,7 @@
 
 ## 4. Agent Behavior & Operations
 - **Communication**: ZERO fluff, praise, or storytelling. Maximum technical brevity. NO LaTeX math (use raw Unicode e.g. `=>`, `≈`).
-- **Reports**: Cronjobs must trigger `generate_report.py` and output an aligned markdown table showing ALL languages, timestamp, and progress delta.
+- **Reports**: Cronjobs must trigger `generate_report.py` (default: curated `ACTIVE_LOCALES`; pass `--all` / `--include-archived` for ALL languages) and output an aligned markdown table showing scoped languages, timestamp, and progress delta.
 - **Verification Gate**: QA/Audit scripts are READ-ONLY. Code changes MUST pass `python3 -m py_compile` and a live test run (Exit 0) before reporting done. 
 - **Release**: User command `release vX.Y.Z` triggers full cycle: commit (`X.Y.Z (build)`), tag, push, `gh release create`.
 

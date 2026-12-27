@@ -22,8 +22,8 @@ flowchart TB
     end
 
     subgraph Nyx["🚀 Nyx (Dedicated LLM Engine - nyx.local - MacBook Air M4, 32GB VRAM)"]
-        MLX["mlx_lm.server (Port 8000)"]
-        MODEL["Qwen3.6-35B-A3B-4bit-DWQ\n(24GB allocated)"]
+        MLX["oMLX Server (Port 8000, keyless LAN)"]
+        MODEL["Qwen4-35B-A3B-oQ4e-mtp"]
     end
 
     subgraph GhRunner["⚙️ GH Runner (LXC 110 Debian 13 - gh-runner.local, 6 vCPU, 24GB RAM)"]

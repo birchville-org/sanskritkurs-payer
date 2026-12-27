@@ -11,6 +11,25 @@ cd "$PROJECT_ROOT"
 exec 200>/tmp/payer_runner_bash.lock
 python3 -c "import fcntl, sys; fcntl.flock(200, fcntl.LOCK_EX | fcntl.LOCK_NB)" 2>/dev/null || exit 0
 
+# Scope control: default to ACTIVE_LOCALES only unless --all / --include-archived / --all-langs is passed
+INCLUDE_ARCHIVED="False"
+for arg in "$@"; do
+    case "$arg" in
+        --all|--include-archived|--all-langs)
+            INCLUDE_ARCHIVED="True"
+            ;;
+        *)
+            echo "Usage: $0 [--all|--include-archived|--all-langs]"
+            exit 1
+            ;;
+    esac
+done
+if [ "$INCLUDE_ARCHIVED" = "True" ]; then
+    echo "🌐 Scope: ALL languages including archived locales"
+else
+    echo "🌐 Scope: ACTIVE_LOCALES only (use --include-archived to include archived languages)"
+fi
+
 # Script to translate multiple languages sequentially with robust retries and fallback
 # Dynamic Order: Unfinished languages sorted by highest completion percentage descending
 # Strict 100% Completion Loop: Always process top language until 100% clean (0 fallbacks)
@@ -26,7 +45,7 @@ while true; do
 import sys; sys.path.insert(0, 'scripts')
 from generate_report import get_top_unfinished_language
 skip = '$SKIP_LANGS'.split()
-top = get_top_unfinished_language(skip_langs=skip)
+top = get_top_unfinished_language(skip_langs=skip, include_archived=$INCLUDE_ARCHIVED)
 print(top)
 ")
 
@@ -37,16 +56,16 @@ print(top)
             rm -f /tmp/payer_skipped_langs.txt
             continue
         fi
-        echo "🎉 All languages are 100% completed with 0 fallbacks!"
+        echo "🎉 All scoped languages are 100% completed with 0 fallbacks!"
 
         break
     fi
 
     # Check progress since last run of same language
-    CURR_SAUBER=$(python3 -c "
+    read -r CURR_SAUBER TOTAL_FILES < <(python3 -c "
 import sys; sys.path.insert(0, 'scripts')
 from generate_report import get_translation_queue, TOTAL_MASTER
-print(TOTAL_MASTER - len(get_translation_queue('$TOP_LANG')))
+print(TOTAL_MASTER - len(get_translation_queue('$TOP_LANG')), TOTAL_MASTER)
 ")
 
     if [ "$TOP_LANG" = "$PREV_LANG" ]; then
@@ -55,7 +74,7 @@ print(TOTAL_MASTER - len(get_translation_queue('$TOP_LANG')))
                 echo "⚠️ [STUCK] [$TOP_LANG] No progress. Forcing retry on un-QC'd files before skipping..."
                 EXTRA_FLAGS="--force"
             else
-                echo "🚨 [MASCHINELLES LIMIT ERREICHT] [$TOP_LANG] Keine weiteren automatischen Fortschritte möglich ($CURR_SAUBER/136). Sprache wird für manuelle Nacharbeit markiert und übersprungen."
+                echo "🚨 [MASCHINELLES LIMIT ERREICHT] [$TOP_LANG] Keine weiteren automatischen Fortschritte möglich ($CURR_SAUBER/$TOTAL_FILES). Sprache wird für manuelle Nacharbeit markiert und übersprungen."
                 SKIP_LANGS="$SKIP_LANGS $TOP_LANG"
                 echo "$SKIP_LANGS" > /tmp/payer_skipped_langs.txt
                 PREV_LANG=""
@@ -72,7 +91,7 @@ print(TOTAL_MASTER - len(get_translation_queue('$TOP_LANG')))
     PREV_SAUBER=$CURR_SAUBER
 
     echo "============================================================"
-    echo "🎯 TARGET LANGUAGE: [$TOP_LANG] (Clean: $CURR_SAUBER/136)"
+    echo "🎯 TARGET LANGUAGE: [$TOP_LANG] (Clean: $CURR_SAUBER/$TOTAL_FILES)"
     if [ "$EXTRA_FLAGS" = "--force" ]; then
         echo "⚠️ MODE: forced-mode (Retrying failed files)"
     fi
@@ -97,7 +116,7 @@ print('1' if is_language_completed('$TOP_LANG') else '0')
 " 2>/dev/null || echo "0")
 
         if [ "$IS_COMPLETED" -eq 1 ]; then
-            echo "🎉 [COMPLETED] [$TOP_LANG] is 100% clean (136/136 files)!"
+            echo "🎉 [COMPLETED] [$TOP_LANG] is 100% clean ($TOTAL_FILES/$TOTAL_FILES files)!"
         fi
     elif [ $EXIT_CODE -eq 42 ]; then
         echo "[$TOP_LANG] ⏳ Lock held by another process. Waiting 15 seconds..."

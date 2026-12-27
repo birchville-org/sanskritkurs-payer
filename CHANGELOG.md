@@ -3,6 +3,19 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.1.1] - 2026-12-27
+### Behoben
+- **QA Viewer `View (Rendered)` (`PayerPwaBack.vue`, `custom.css`, `PayerDictionarySettings.vue`)**: Unsichere `:global(...)`-Selektoren aus `<style scoped>` entfernt; `html.is-embedded .payer-pwa-nav` nach `custom.css` verlagert und Dark-Mode-Regeln auf `.dark .dict-settings-group` beschränkt, sodass eingebettete Lektionen sichtbar bleiben und `.dark`-Styles nicht global lecken.
+- **QA Viewer `Load from Cloud` (`docs/public/qa_viewer.html`)**: Automatischer Wechsel nach `3-Col Edit` beim Cloud-Laden, anonymer Lesezugriff auf das öffentliche GitHub-Repo ohne PAT-Zwang (inkl. `TextDecoder` UTF-8-Dekodierung, `401`-Fallback und Rate-Limit-Meldung), einheitliche Pfadwahl (`getTargetLessonPath()`), Abwarten von `window._qaBrokerReady` sowie sauberes Frame-Tracking (`loadFrameUrl()`).
+
+### Geändert
+- **CI/CD- & Staging-Migration (`.github/workflows/ci.yml`)**: Staging-Builds auf Self-Hosted Proxmox-LXC `gh-runner.local` (`gh-runner-pve4`) mit `uv` + `rsync` nach `payer-staging.local:8080` umgestellt.
+- **Service Worker (`docs/public/sw.js`)**: `CACHE_VERSION` auf `payer-v31-r2` erhöht und `/api/`-Requests vom SW-Interzeptor ausgenommen.
+- **Übersetzungspipeline (`scripts/translation/`, `scripts/generate_report.py`, `scripts/run_all_translations.sh`)**: Schlüssellose LAN-Inferenz auf `nyx.local:8000` (`Qwen4-35B-A3B-oQ4e-mtp`); reaktivierte Cloud-Fallback-Kaskade (Stufe 2 Gemini Direct mit `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-flash-latest` statt OpenRouter, Stufe 3 DeepL mit Devanāgarī-Schutz, Stufe 4 Claude Sonnet 5); `max_ph_retries` auf `2` angepasst; bei finalem lokalem QC-Fehlschlag Eskalation in die Cloud-Fallbacks (oder expliziter `ERROR:`-Abbruch ohne gesetzte API-Keys statt Übernahme fehlerhafter lokaler Outputs); Standardfokus von `generate_report.py` und `run_all_translations.sh` auf `ACTIVE_LOCALES` (`de`, `en`) mit `--all` / `--include-archived`-Opt-in.
+
+### Hinzugefügt
+- **Automatisierte Tests (`scripts/tests/`)**: Regressionssuite `qa_viewer_and_css.test.mjs` (4 Prüfungen zu Vue-SFC-Scoped-CSS, QA Viewer und SW) sowie Pipeline-Testsuite `test_translation_pipeline.py` (7 Tests).
+
 ## [3.1.0] - 2026-12-20
 ### Hinzugefügt
 - **Wörterbuch-Abfrage per Textmarkierung (`PayerMwPopup.vue`, `mw-lookup.js`)**: Schwebende Pill unterhalb markierter Sanskrit-Wörter auf allen `.vp-doc`-Seiten (inkl. Touch-Balken und `Alt+M`-Shortcut) sowie parallele Inline-Abfragen an Cologne `MW` + `PW` (plus `PWG`, `CCS`, `MD`, `AP90` per Chip), Session-Cache und klickbare Stammvorschläge bei flektierten Formen.

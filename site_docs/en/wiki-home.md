@@ -12,7 +12,7 @@ Comprehensive architectural specification covering hardware distribution across 
 
 ### 2. [AI Translation Methods & Weg B Pipeline](ai-translation.md)
 *Wiki Original: `AI-Translation-Methods.md`*  
-In-depth documentation of the 3-stage model hierarchy (Local 35B model, Claude Sonnet, Gemini 2.5 Pro), Devanāgarī protection filters, TM cache hashing, and deadlock recovery routines.
+In-depth documentation of the 4-stage model hierarchy (Local `Qwen4-35B-A3B-oQ4e-mtp`, Gemini Direct, optional DeepL, Claude Sonnet 5), Devanāgarī protection filters, TM cache hashing, and deadlock recovery routines.
 
 ### 3. [Prof. Payer's Sanskrit Course — Vision & Heritage](index.md)
 *Wiki Original: `Prof-Payers-Sanskrit-Course.md`*  

@@ -1583,34 +1583,60 @@
             return text;
         }
 
-        async function loadEditorContent(force = false) {
-            const editorInput = document.getElementById('editor-input');
+        function loadFrameUrl(frame, url, force = false) {
+            if (!frame || !url) return;
+            let currentHref = '';
+            try {
+                currentHref = frame.contentWindow?.location?.href || '';
+            } catch (_) {}
+            if (force || currentHref !== url) {
+                frame.contentWindow.location.replace(url);
+            }
+        }
+
+        function getLeftFrameUrl() {
+            const num = lessonInput.value.padStart(2, '0');
+            const leftVal = document.getElementById('left-lang').value;
+            return leftVal.includes('lektion') ? baseUrl + leftVal.replace(/lektion\d+/, 'lektion' + num) : baseUrl + leftVal;
+        }
+
+        function getTargetLessonPath() {
             const num = lessonInput.value.padStart(2, '0');
             const leftVal = document.getElementById('left-lang').value;
             const rightVal = document.getElementById('right-lang').value;
-
-            // Load left reference frame in 3-column edit mode
-            if (viewMode === 'edit-3col') {
-                let lUrl = leftVal.includes('lektion') ? baseUrl + leftVal.replace(/lektion\d+/, 'lektion' + num) : baseUrl + leftVal;
-                if (!leftFrame.src || !leftFrame.src.includes(lUrl) || force) {
-                    leftFrame.contentWindow.location.replace(lUrl);
-                }
-            }
-
-            // Decide which file to edit: prefer left if it's markdown, otherwise right
-            let targetVal = leftVal;
+            let targetVal = rightVal;
             if (!targetVal.includes('lektionen')) {
-                targetVal = rightVal;
+                targetVal = leftVal;
             }
             if (!targetVal.includes('lektionen')) {
                 targetVal = 'lektionen/lektion' + num;
             }
+            return targetVal.replace(/lektion\d+/, 'lektion' + num);
+        }
 
-            const editorLang = targetVal.match(/^([a-z]{2})\//) ? targetVal.match(/^([a-z]{2})\//)[1] : 'de';
+        function decodeBase64Utf8(b64) {
+            const clean = (b64 || '').replace(/\s+/g, '');
+            const bin = atob(clean);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        async function loadEditorContent(force = false) {
+            const editorInput = document.getElementById('editor-input');
+
+            // Load left reference frame in 3-column edit mode
+            if (viewMode === 'edit-3col') {
+                loadFrameUrl(leftFrame, getLeftFrameUrl(), force);
+            }
+
+            const mdPath = getTargetLessonPath();
+            const editorLang = mdPath.match(/^([a-z]{2})\//) ? mdPath.match(/^([a-z]{2})\//)[1] : 'de';
             updateSyntaxLang(editorLang);
 
             editorInput.placeholder = 'Enter Markdown here...';
-            const mdPath = targetVal.replace(/lektion\d+/, 'lektion' + num);
             const mdUrl = baseUrl + mdPath + '.md' + (force ? '?t=' + Date.now() : '');
             const cloudFile = 'docs/' + mdPath + '.md';
             
@@ -1727,7 +1753,7 @@
         });
 
         // --- View Mode ---
-        function setViewMode(mode, label) {
+        function setViewMode(mode, label, skipLoad = false) {
             viewMode = mode;
             if (!label) {
                 const map = {'rendered':'View (Rendered)','raw':'View (Raw Source)','edit-2col':'2-Col Edit','edit-3col':'3-Col Edit'};
@@ -1742,11 +1768,6 @@
             const editorActions = document.getElementById('editor-actions');
             
             const isEditor = mode.startsWith('edit');
-            
-            // right-lang ausgrauen wenn Editor aktiv (sync-controls bleiben klickbar)
-            const rightLang = document.getElementById('right-lang');
-            rightLang.style.opacity = isEditor ? '0.3' : '';
-            rightLang.style.pointerEvents = isEditor ? 'none' : '';
             
             // Syntax-Panel und Editor-Aktionen ein-/ausblenden
             syntaxPane.style.display = isEditor ? 'block' : 'none';
@@ -1781,7 +1802,15 @@
                     dragBar2.style.display = 'block';
                 }
                 
-                loadEditorContent();
+                if (skipLoad) {
+                    if (mode === 'edit-3col') {
+                        loadFrameUrl(leftFrame, getLeftFrameUrl(), false);
+                    }
+                    updateSaveButtonState();
+                    renderPreview();
+                } else {
+                    loadEditorContent();
+                }
                 // Refresh CodeMirror after layout change so it measures correctly
                 if (cmEditor) setTimeout(() => cmEditor.requestMeasure(), 100);
             } else {
@@ -1862,9 +1891,11 @@
         }
 
         window._qaBrokerActive = false;
+        window._qaBrokerStatus = null;
         async function detectQaBroker() {
             try {
                 const res = await fetch('/api/qa/me', { cache: 'no-store' });
+                window._qaBrokerStatus = res.status;
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && data.authenticated) {
@@ -1880,7 +1911,7 @@
                 // Static hosting / github.io without local broker -> fallback to PAT / local FS
             }
         }
-        detectQaBroker();
+        window._qaBrokerReady = detectQaBroker();
 
         function getGitHubToken() {
             let token = localStorage.getItem('github_pat');
@@ -1894,12 +1925,27 @@
         }
 
         async function openCloudFile() {
-            const num = document.getElementById('lesson-num').value.padStart(2, '0');
-            const rightVal = document.getElementById('right-lang').value;
-            let relPath = rightVal.replace(/lektion\d+/, 'lektion' + num);
-            if (relPath.includes('qa/')) relPath = relPath.replace('qa/', 'lektionen/').replace('.html', '');
-            relPath += '.md';
-            const filepath = 'docs/' + relPath;
+            if (window._qaBrokerReady) await window._qaBrokerReady;
+            const mdPath = getTargetLessonPath();
+            const filepath = 'docs/' + mdPath + '.md';
+            const editorLang = mdPath.match(/^([a-z]{2})\//) ? mdPath.match(/^([a-z]{2})\//)[1] : 'de';
+
+            const btn = document.getElementById('btn-cloud-load');
+            const origBtnText = btn ? btn.textContent : 'Load from Cloud';
+            let loadedOk = false;
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Loading...';
+            }
+
+            async function fetchGithubFile(ref, authToken) {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+                return fetch(`https://api.github.com/repos/birchville-org/sanskritkurs-payer/contents/${filepath}?ref=${ref}`, {
+                    headers,
+                    cache: 'no-store'
+                });
+            }
 
             try {
                 let content = '';
@@ -1909,42 +1955,72 @@
                     if (!res.ok) throw new Error(data.error || 'Broker-Fehler beim Laden.');
                     content = data.content;
                 } else {
-                    const token = getGitHubToken();
-                    if (!token) return;
-                    let res = await fetch(`https://api.github.com/repos/birchville-org/sanskritkurs-payer/contents/${filepath}?ref=author-drafts`, {
-                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' },
-                        cache: 'no-store'
-                    });
-                    if (!res.ok) {
-                        res = await fetch(`https://api.github.com/repos/birchville-org/sanskritkurs-payer/contents/${filepath}?ref=main`, {
-                            headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' },
-                            cache: 'no-store'
-                        });
-                        if (!res.ok) {
-                            if (res.status === 401 || res.status === 403) throw new Error('Token ungültig oder keine Lese/Schreibrechte.');
-                            throw new Error('Datei nicht gefunden.');
+                    let storedToken = null;
+                    try {
+                        storedToken = (localStorage.getItem('github_pat') || '').trim() || null;
+                    } catch (_) {}
+
+                    let res = await fetchGithubFile('author-drafts', storedToken);
+                    if (res.status === 401 && storedToken) {
+                        try { localStorage.removeItem('github_pat'); } catch (_) {}
+                        storedToken = null;
+                        res = await fetchGithubFile('author-drafts', null);
+                    }
+                    const isRateLimited = (r) => r.status === 403 && r.headers.get('X-RateLimit-Remaining') === '0';
+                    if (!res.ok && !isRateLimited(res)) {
+                        res = await fetchGithubFile('main', storedToken);
+                        if (res.status === 401 && storedToken) {
+                            try { localStorage.removeItem('github_pat'); } catch (_) {}
+                            storedToken = null;
+                            res = await fetchGithubFile('main', null);
                         }
                     }
+                    if (!res.ok) {
+                        if (isRateLimited(res)) {
+                            throw new Error('GitHub-API-Rate-Limit erreicht. Bitte kurz warten und erneut versuchen.');
+                        }
+                        if (res.status === 401 || res.status === 403) {
+                            throw new Error('GitHub-API-Zugriff verweigert (HTTP ' + res.status + ').');
+                        }
+                        throw new Error('Datei nicht gefunden (HTTP ' + res.status + ').');
+                    }
                     const data = await res.json();
-                    content = decodeURIComponent(escape(atob(data.content)));
+                    content = decodeBase64Utf8(data.content);
                 }
-                
+
+                const cleanContent = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
                 const editorInput = document.getElementById('editor-input');
-                editorInput.value = stripFrontmatter(content);
+                editorInput.value = stripFrontmatter(cleanContent);
                 window._originalEditorContentText = editorInput.value;
+                window._fileHandle = null;
+                window._currentCloudFile = filepath;
                 if (cmEditor) {
                     QaEditor.setDoc(cmEditor, editorInput.value);
                     const offset = window._editorFrontmatter ? (window._editorFrontmatter.split('\n').length - 1) : 0;
                     QaEditor.setFirstLine(cmEditor, offset + 1);
                 }
+                updateSyntaxLang(editorLang);
                 updateSaveButtonState();
                 editorInput.placeholder = 'Enter Markdown here…';
-                document.getElementById('btn-file-menu').textContent = 'File (☁️ ' + relPath.split('/').pop() + ') ▾';
-                window._currentCloudFile = filepath;
+                document.getElementById('btn-file-menu').textContent = 'File (☁️ ' + mdPath.split('/').pop() + '.md) ▾';
+                if (!viewMode.startsWith('edit')) {
+                    setViewMode('edit-3col', '3-Col Edit', true);
+                }
                 renderPreview();
+                if (cmEditor) setTimeout(() => cmEditor.requestMeasure(), 100);
+                loadedOk = true;
             } catch (e) {
                 alert('ERROR beim Laden aus der Cloud: ' + e.message);
-                if (e.message.includes('Token')) localStorage.removeItem('github_pat');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    if (loadedOk) {
+                        btn.textContent = '✓ Loaded';
+                        setTimeout(() => { btn.textContent = origBtnText; }, 1800);
+                    } else {
+                        btn.textContent = origBtnText;
+                    }
+                }
             }
         }
         const KNOWN_CONTAINER_TYPES = ['center', 'media', 'note-box', 'notebox', 'tip', 'warning', 'info', 'danger',
@@ -2000,6 +2076,7 @@
                 alert('Bitte zuerst eine Datei laden.');
                 return;
             }
+            if (window._qaBrokerReady) await window._qaBrokerReady;
             let token = null;
             if (!window._qaBrokerActive) {
                 token = getGitHubToken();
@@ -2625,8 +2702,8 @@
             } else {
                 leftRaw.style.display = 'none'; rightRaw.style.display = 'none';
                 leftFrame.style.display = 'block'; rightFrame.style.display = 'block';
-                if (!leftFrame.src || !leftFrame.src.includes(lUrl)) leftFrame.contentWindow.location.replace(lUrl);
-                if (!rightFrame.src || !rightFrame.src.includes(rUrl)) rightFrame.contentWindow.location.replace(rUrl);
+                loadFrameUrl(leftFrame, lUrl);
+                loadFrameUrl(rightFrame, rUrl);
             }
             setTimeout(syncThemeToFrames, 300);
         }
