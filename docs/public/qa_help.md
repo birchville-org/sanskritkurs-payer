@@ -2,24 +2,21 @@
 
 This reference documents tricky edge cases, container nesting, and specific rules for the Payer project.
 
-## 1. Editing Modes, Authelia Zero-PAT & Functions
+## 1. Static Editing & Submission Workflow (Zero-PAT)
 
-With **v2.0.0**, the platform runs in a **Dual-Target** setup:
-* **Editorial QA Gateway (`https://payer.birchville.org/qa_viewer.html`):** Authenticated via **Authelia** with the **Zero-PAT Broker** (`/api/qa/*`). Authors do **not** need to configure a GitHub Personal Access Token (PAT) in the browser. Permissions follow your LLDAP group:
-  - `admins` / `lldap_admin`: Full write access, including the German master lessons (`docs/lektionen/*.md`).
-  - `users` / `alexandria-users`: Write access to all translations (`docs/<lang>/lektionen/*.md`); German master files remain protected (`TOTALBREMSE`).
-  - `lldap_strict_readonly`: Read-only preview.
-* **Public GitHub Pages (`https://docs.birchville.org/sanskritkurs-payer/qa_viewer.html`):** Static read-only mirror (developer docs at `/dev-docs/`). Direct cloud saving without the Homelab broker falls back to a GitHub PAT prompt (request access at `webmaster@birchville.org`) or local file saving via the File System Access API.
+The QA Viewer runs 100% statically — no login, no server backend, and no GitHub Personal Access Token (PAT) required:
+* **No Account Needed (Default):** Edit directly in the browser, click **`Submit Changes`** (`Cmd+S` / `Ctrl+S`), download the Markdown file (`<lang>-lektionXX.md`), and email it to `webmaster@birchville.cc`.
+* **With a GitHub Account (Zero PAT):** Click **`Submit Changes`** -> **`Submit Pull Request on GitHub`**. Your edited Markdown is copied to the clipboard and GitHub opens the repository web editor directly so you can paste and propose a Pull Request without creating any token.
+* **Local Clone Workflow:** Use **`Local ▾ -> Open Local File...`** / **`Save Local File`** (or **`Save directly to disk`** inside the submit dialog) via the browser File System Access API.
 
 ### The Most Important Buttons
-* **Load from Cloud (Blue Button):** When you open the QA Viewer, you see a read-only comparison first. Click this button to load the Markdown source from GitHub (via the Authelia broker or direct GitHub API) and unlock the editor.
-* **File ▾ Menu:**
-  - **Save (`Ctrl + S` / `Cmd + S`):** Saves your changes and creates a Git commit/PR via the Authelia Zero-PAT Broker (on `payer.birchville.org`) or GitHub PAT fallback. Automatically triggers "Silent Auto-Repair" for broken tables.
-  - **Save As... (System) / Open File... (System):** Read or save Markdown files directly on your local disk using the browser File System Access API.
+* **Edit Lesson / Submit Changes (Blue Button):** Starts in side-by-side comparison mode (`View (Rendered)`). Click **`Edit Lesson`** to open the 3-column Markdown editor (`Original HTML` + Markdown source + live rendered preview). While editing, the button changes to **`Submit Changes`** (showing `●` when there are unsaved changes) and triggers Silent Auto-Repair for broken containers before exporting or submitting.
+* **Local ▾ Menu (Visible in Edit Modes):**
+  - **Open Local File... / Save Local File:** Read or overwrite a `.md` file directly on your local disk using the File System Access API.
 * **Sync:** Controls how the left and right halves of the screen are coupled when scrolling (e.g., based on headings or percentage).
 * **View:** Switches between `View (Rendered)`, `View (Raw Source)`, `2-Col Edit`, and `3-Col Edit`.
 * **SWAP:** Swaps the left and right columns.
-* **VIM:** Toggles Vim keybindings in the CodeMirror editor.
+* **VIM:** Disabled by default (`VIM: OFF`) so anyone can type immediately; click to toggle Vim keybindings if desired.
 * **Theme Toggle (Sun/Moon):** Switches both panes (VitePress lessons, Original Payer HTML, and Raw Source) between light and dark mode.
 * **Reset:** Discards all local, unsaved changes and restores the original text.
 * **Left vs. Right:** Set the reference (Original HTML or `DE`) on the **left side** and the target language on the **right side** (e.g., `EN`, `FR`, `ES`, `HI`, `ID`).

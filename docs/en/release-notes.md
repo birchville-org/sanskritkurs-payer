@@ -8,6 +8,18 @@ description: Overview of updates, new features, and technical enhancements in th
 
 Overview of releases, new features, and technical optimizations in the Sanskrit Course platform.
 
+## 🚀 Version 3.2.0 (December 2026)
+
+**Focus:** *Simplified Static Zero-PAT QA Viewer for External Authors & Subpath Image Fix*
+
+### ✨ Features & Fixes
+- **Static Zero-PAT QA Viewer (`docs/public/qa_viewer.html`, `qa_help.md`, `docs/en/index.md`, `README.md`)**: Replaced `Load from Cloud`, GitHub PAT prompts, and Authelia broker probing with a streamlined `Edit Lesson` -> `Submit Changes` workflow (`Cmd/Ctrl+S` and `Escape` shortcuts). External contributors can download `<lang>-lektionXX.md` with a pre-filled `mailto:webmaster@birchville.cc` link (no account required) or copy the Markdown automatically and propose a Pull Request directly via GitHub web edit (no PAT required), while retaining optional direct disk read/write (`Local ▾`) via the File System Access API.
+- **Plain Typing Default (`VIM: OFF`)**: Changed the CodeMirror editor default from Vim Normal Mode to standard typing mode while preserving the optional `VIM` toggle.
+- **Relative Image Paths in Legacy QA Originals (`docs/public/qa/lektion01.html` – `lektion61.html`)**: Converted all `458` root-absolute image sources (`src="/images/...`) across all 61 legacy Original HTML pages to relative paths (`src="../images/..."`) without altering Windows-1252 encoding, fixing missing images under the GitHub Pages subpath (`/sanskritkurs-payer/`).
+- **Cleanup & Tests (`Dockerfile`, `nginx.conf`, `sw.js`, `scripts/tests/qa_viewer_and_css.test.mjs`)**: Removed unused `scripts/qa_auth_broker.py` and `scripts/docker-entrypoint.sh`, simplified `Dockerfile` to pure `nginx:alpine` and `nginx.conf` without `/api/qa/`, bumped Service Worker `CACHE_VERSION` to `payer-v32-r1`, and expanded automated tests for Option A and legacy image paths.
+
+---
+
 ## 🚀 Version 3.1.1 (December 2026)
 
 **Focus:** *QA Viewer `View (Rendered)` & `Load from Cloud` Fixes, Vue Scoped-CSS Safety & Translation Pipeline Maintenance*

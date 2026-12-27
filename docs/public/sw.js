@@ -5,7 +5,7 @@
 
 // Cache Name with Version
 // Convention: payer-v{phase}-r{revision}
-const CACHE_VERSION = 'payer-v31-r2'
+const CACHE_VERSION = 'payer-v32-r1'
 const CACHE_NAME = `payer-cache-${CACHE_VERSION}`
 
 // Published curated locales — aligned with docs/.vitepress/languages.mjs
@@ -579,7 +579,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Never intercept/cache backend API routes (e.g. /api/qa/*)
+  // Never intercept/cache backend API routes
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith(BASE_PATH + 'api/')) {
     return
   }

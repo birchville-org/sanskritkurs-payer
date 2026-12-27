@@ -7,6 +7,7 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..')
 const THEME_DIR = path.join(ROOT, 'docs', '.vitepress', 'theme')
 const CUSTOM_CSS_PATH = path.join(THEME_DIR, 'custom.css')
 const QA_VIEWER_PATH = path.join(ROOT, 'docs', 'public', 'qa_viewer.html')
+const QA_HTML_DIR = path.join(ROOT, 'docs', 'public', 'qa')
 const SW_PATH = path.join(ROOT, 'docs', 'public', 'sw.js')
 
 function collectVueFiles(dir) {
@@ -55,28 +56,35 @@ describe('Vue SFC scoped :global() CSS safety', () => {
   })
 })
 
-describe('QA Viewer cloud load and frame handling', () => {
-  it('defines getTargetLessonPath and decodeBase64Utf8 and fixes openCloudFile', () => {
+describe('QA Viewer Option A static workflow & frame handling', () => {
+  it('uses zero-PAT static submission workflow with VIM off by default', () => {
     const html = fs.readFileSync(QA_VIEWER_PATH, 'utf8')
+
+    // Defaults & primary UX
+    assert.match(html, /let\s+vimModeActive\s*=\s*false\s*;/)
+    assert.match(html, /QaEditor\.setVim\s*\(\s*cmEditor\s*,\s*vimModeActive\s*\)/)
+    assert.match(html, /id="btn-vim"[^>]*>\s*VIM:\s*OFF\s*<\/button>/)
+    assert.match(html, /id="btn-primary-action"[^>]*>\s*Edit Lesson\s*<\/button>/)
+
+    // Removed broker/PAT/dead-code complexity
+    assert.equal(/\/api\/qa\//.test(html), false, 'qa_viewer.html must not probe /api/qa/*')
+    assert.equal(/getGitHubToken/.test(html), false, 'qa_viewer.html must not request a PAT')
+    assert.equal(/github_pat/.test(html), false, 'qa_viewer.html must not store github_pat')
+    assert.equal(/btn-cloud-load/.test(html), false, 'btn-cloud-load should be replaced by btn-primary-action')
+    assert.equal(/decodeBase64Utf8/.test(html), false, 'decodeBase64Utf8 should be removed as unused dead code')
+    assert.match(html, /openSubmitModal\(\);\s*\n\s*await submitViaDownloadAndEmail\(\);/)
+
+    // Required static handlers
+    assert.match(html, /function\s+handlePrimaryAction\s*\(/)
+    assert.match(html, /function\s+openSubmitModal\s*\(/)
+    assert.match(html, /async function\s+submitViaDownloadAndEmail\s*\(/)
+    assert.match(html, /async function\s+submitViaGitHubWebEdit\s*\(/)
+    assert.match(html, /async function\s+saveLocalFile\s*\(/)
     assert.match(html, /function\s+getTargetLessonPath\s*\(/)
-    assert.match(html, /function\s+decodeBase64Utf8\s*\(/)
     assert.match(html, /function\s+loadFrameUrl\s*\(/)
-    assert.match(html, /window\._qaBrokerReady\s*=\s*detectQaBroker\s*\(\s*\)/)
+    assert.match(html, /function\s+autoRepairContainerSyntax\s*\(/)
 
-    const openCloudMatch = html.match(/async function openCloudFile\(\)\s*\{([\s\S]*?)\n\s{8}\}\n\s{8}const KNOWN_CONTAINER_TYPES/)
-    assert.ok(openCloudMatch, 'Expected openCloudFile() function body in qa_viewer.html')
-    const openCloudBody = openCloudMatch[1]
-
-    assert.match(openCloudBody, /await\s+window\._qaBrokerReady/)
-    assert.match(openCloudBody, /getTargetLessonPath\(\)/)
-    assert.match(openCloudBody, /decodeBase64Utf8\(/)
-    assert.match(openCloudBody, /setViewMode\('edit-3col',\s*'3-Col Edit',\s*true\)/)
-    assert.equal(
-      /getGitHubToken\s*\(/.test(openCloudBody),
-      false,
-      'openCloudFile() must not force a PAT prompt for public repository reads'
-    )
-
+    // Safe frame URL tracking & editable #right-lang
     assert.equal(
       /leftFrame\.src\.includes\(/.test(html) || /rightFrame\.src\.includes\(/.test(html),
       false,
@@ -93,6 +101,21 @@ describe('QA Viewer cloud load and frame handling', () => {
       false,
       '#right-lang must remain interactive in edit modes so target edit language can be changed'
     )
+  })
+})
+
+describe('Original QA HTML subpath image paths', () => {
+  it('uses relative ../images/ paths across all 61 qa lesson files', () => {
+    const files = fs.readdirSync(QA_HTML_DIR).filter((f) => /^lektion.*\.html$/i.test(f)).sort()
+    assert.equal(files.length, 61, `Expected 61 qa/lektion*.html files, found ${files.length}`)
+    for (const file of files) {
+      const content = fs.readFileSync(path.join(QA_HTML_DIR, file), 'latin1')
+      assert.equal(
+        /src="\/images\//i.test(content),
+        false,
+        `docs/public/qa/${file} still contains root-absolute src="/images/`
+      )
+    }
   })
 })
 

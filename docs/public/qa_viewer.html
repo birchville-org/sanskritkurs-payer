@@ -992,17 +992,16 @@
                         <a href="#" onclick="setViewMode('edit-3col', '3-Col Edit'); return false;">3-Col Edit</a>
                     </div>
                 </div>
-                <button class="control-btn active" onclick="toggleVimMode()" id="btn-vim" title="Vim Keybindings Toggle">VIM: ON</button>
+                <button class="control-btn" onclick="toggleVimMode()" id="btn-vim" title="Toggle Vim Keybindings (Power Users)">VIM: OFF</button>
                 <button class="control-btn" onclick="openHelpModal()" id="btn-help" title="Manual, Workflow & Formatting Help" style="background:#10b981; color:white; font-weight:bold;">Author Help</button>
                 <button class="control-btn" onclick="exitQA()" id="btn-exit-qa" title="End QA, return to page">END QA</button>
             </div>
             <div class="btn-group" id="editor-actions" style="display: none;">
                 <div class="dropdown">
-                    <button class="control-btn" id="btn-file-menu" style="min-width: 80px; opacity: 1;">File ▾</button>
+                    <button class="control-btn" id="btn-file-menu" style="min-width: 80px; opacity: 1;">Local ▾</button>
                     <div class="dropdown-content">
-                        <a href="#" onclick="saveEditor(); return false;" id="menu-save">Save</a>
-                        <a href="#" onclick="saveAsEditor(); return false;">Save As... (System)</a>
-                        <a href="#" onclick="openFile(); return false;">Open File... (System)</a>
+                        <a href="#" onclick="openFile(); return false;">Open Local File...</a>
+                        <a href="#" onclick="saveLocalFile(); return false;" id="menu-save-local">Save Local File</a>
                     </div>
                 </div>
                 <button class="control-btn" id="btn-reset" onclick="resetEditor(); return false;" title="Discard unsaved changes">Reset</button>
@@ -1010,8 +1009,7 @@
         </div>
 
         <div class="controls-group group-right">
-            <span id="broker-user-badge" style="display:none; font-size:0.78em; margin-right:8px; padding:3px 8px; border-radius:4px; background:var(--vp-c-bg-soft); color:var(--vp-c-text-2); border:1px solid var(--vp-c-divider);"></span>
-            <button class="control-btn" onclick="openCloudFile()" id="btn-cloud-load" style="background:#2563eb; color:white; min-width: 130px; margin-right: 10px;" title="Load current lesson from GitHub">Load from Cloud</button>
+            <button class="control-btn" onclick="handlePrimaryAction()" id="btn-primary-action" style="background:#2563eb; color:white; opacity:1; min-width: 135px; margin-right: 10px;" title="Edit this lesson">Edit Lesson</button>
             <button class="VPSwitch" onclick="toggleTheme()" id="theme-btn" title="Toggle Theme">
                 <span class="check">
                     <svg class="icon sun-icon" viewBox="0 0 24 24"><path d="M12,18c-3.3,0-6-2.7-6-6s2.7-6,6-6s6,2.7,6,6S15.3,18,12,18zM12,8c-2.2,0-4,1.8-4,4s1.8,4,4,4s4-1.8,4-4S14.2,8,12,8z M12,4V2c0-0.6-0.4-1-1-1s-1,0.4-1,1v2c0,0.6,0.4,1,1,1S12,4.6,12,4z M12,22v-2c0-0.6-0.4-1-1-1s-1,0.4-1,1v2c0,0.6,0.4,1,1,1S12,22.6,12,22z M5.6,6.6L4.2,5.2c-0.4-0.4-0.4-1,0-1.4s1-0.4,1.4,0l1.4,1.4c0.4,0.4,0.4,1,0,1.4S6,7,5.6,6.6z M19.8,18.4l-1.4-1.4c-0.4-0.4-0.4-1,0-1.4s1-0.4,1.4,0l1.4,1.4c0.4,0.4,0.4,1,0,1.4S20.2,18.8,19.8,18.4z M4,12H2c-0.6,0-1-0.4-1-1s0.4-1,1-1h2c0,0.6,0.4,1,1,1S4.6,12,4,12z M22,12h-2c-0.6,0-1-0.4-1-1s0.4-1,1-1h2c0,0.6,0.4,1,1,1S22.6,12,22,12z M6.6,18.4l-1.4,1.4c-0.4,0.4-1,0.4-1.4,0s-0.4-1,0-1.4l1.4-1.4c0.4-0.4,1-0.4,1.4,0S7,18,6.6,18.4z M18.4,6.6l1.4-1.4c0.4-0.4,1-0.4,1.4,0s0.4,1,0,1.4l-1.4,1.4c-0.4,0.4-1,0.4-1.4,0S18,7,18.4,6.6z"></path></svg>
@@ -1558,17 +1556,18 @@
         window._originalEditorContentText = '';
 
         function updateSaveButtonState() {
-            const btn = document.getElementById('menu-save');
-            if (!btn) return;
             const currentText = cmEditor ? cmEditor.state.doc.toString() : (document.getElementById('editor-input') || {}).value || '';
-            if (currentText === window._originalEditorContentText) {
-                btn.style.pointerEvents = 'none';
-                btn.style.opacity = '0.5';
-                btn.title = 'No changes detected';
-            } else {
-                btn.style.pointerEvents = 'auto';
-                btn.style.opacity = '1';
-                btn.title = '';
+            const isDirty = window._originalEditorContentText !== undefined && currentText !== window._originalEditorContentText;
+            const primaryBtn = document.getElementById('btn-primary-action');
+            if (primaryBtn && viewMode.startsWith('edit')) {
+                primaryBtn.textContent = isDirty ? 'Submit Changes ●' : 'Submit Changes';
+                primaryBtn.title = 'Submit or download your changes (Cmd/Ctrl+S)';
+            }
+            const localSaveBtn = document.getElementById('menu-save-local');
+            if (localSaveBtn) {
+                const enableLocalSave = isDirty || !window._fileHandle;
+                localSaveBtn.style.opacity = enableLocalSave ? '1' : '0.5';
+                localSaveBtn.title = isDirty ? 'Save changes to local disk' : 'No changes detected';
             }
         }
 
@@ -1614,16 +1613,6 @@
             return targetVal.replace(/lektion\d+/, 'lektion' + num);
         }
 
-        function decodeBase64Utf8(b64) {
-            const clean = (b64 || '').replace(/\s+/g, '');
-            const bin = atob(clean);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) {
-                bytes[i] = bin.charCodeAt(i);
-            }
-            return new TextDecoder('utf-8').decode(bytes);
-        }
-
         async function loadEditorContent(force = false) {
             const editorInput = document.getElementById('editor-input');
 
@@ -1638,7 +1627,7 @@
 
             editorInput.placeholder = 'Enter Markdown here...';
             const mdUrl = baseUrl + mdPath + '.md' + (force ? '?t=' + Date.now() : '');
-            const cloudFile = 'docs/' + mdPath + '.md';
+            const editFile = 'docs/' + mdPath + '.md';
             
             if (window._fileHandle && !force) {
                 updateSaveButtonState();
@@ -1651,7 +1640,7 @@
                 return;
             }
             
-            if (!force && window._currentCloudFile === cloudFile && editorInput.value !== '') {
+            if (!force && window._currentEditPath === editFile && editorInput.value !== '') {
                 updateSaveButtonState();
                 renderPreview();
                 if (cmEditor) {
@@ -1662,7 +1651,7 @@
                 return;
             }
             
-            window._currentCloudFile = cloudFile;
+            window._currentEditPath = editFile;
             try {
                 const r = await fetch(mdUrl);
                 if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1689,7 +1678,7 @@
         // CodeMirror renders line gutter and block styles natively.
 
         let cmEditor = null;
-        let vimModeActive = true;
+        let vimModeActive = false;
 
         function toggleVimMode() {
             vimModeActive = !vimModeActive;
@@ -1719,6 +1708,7 @@
                 clearTimeout(editorDebounce);
                 editorDebounce = setTimeout(renderPreview, 300);
             });
+            QaEditor.setVim(cmEditor, vimModeActive);
 
             // Scroll Sync between CodeMirror-scroll and editorPreview
             // Wait slightly for CM to create its structure
@@ -1753,7 +1743,7 @@
         });
 
         // --- View Mode ---
-        function setViewMode(mode, label, skipLoad = false) {
+        function setViewMode(mode, label) {
             viewMode = mode;
             if (!label) {
                 const map = {'rendered':'View (Rendered)','raw':'View (Raw Source)','edit-2col':'2-Col Edit','edit-3col':'3-Col Edit'};
@@ -1766,6 +1756,7 @@
             const editorPreview = document.getElementById('editor-preview');
             const syntaxPane = document.getElementById('syntax-pane');
             const editorActions = document.getElementById('editor-actions');
+            const primaryBtn = document.getElementById('btn-primary-action');
             
             const isEditor = mode.startsWith('edit');
             
@@ -1802,14 +1793,10 @@
                     dragBar2.style.display = 'block';
                 }
                 
-                if (skipLoad) {
-                    if (mode === 'edit-3col') {
-                        loadFrameUrl(leftFrame, getLeftFrameUrl(), false);
-                    }
+                loadEditorContent();
+                if (primaryBtn) {
+                    primaryBtn.title = 'Submit or download your changes (Cmd/Ctrl+S)';
                     updateSaveButtonState();
-                    renderPreview();
-                } else {
-                    loadEditorContent();
                 }
                 // Refresh CodeMirror after layout change so it measures correctly
                 if (cmEditor) setTimeout(() => cmEditor.requestMeasure(), 100);
@@ -1823,6 +1810,10 @@
                 editorInput.style.display = 'none';
                 if (cmWrapper) cmWrapper.style.display = 'none';
                 editorPreview.style.display = 'none';
+                if (primaryBtn) {
+                    primaryBtn.textContent = 'Edit Lesson';
+                    primaryBtn.title = 'Edit this lesson';
+                }
                 updateFrames();
             }
         }
@@ -1858,171 +1849,66 @@
         // File System Access API — Datei-Handle für direktes Rückschreiben
         window._fileHandle = null;
 
-        function showSaveNotice(filename) {
-            let notice = document.getElementById('save-notice');
-            if (!notice) {
-                notice = document.createElement('div');
-                notice.id = 'save-notice';
-                notice.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);' +
-                    'background:var(--color-ink,#03192e);color:var(--color-parchment,#fcf9f2);' +
-                    'padding:1.5rem 2rem;border-radius:12px;font-size:1rem;z-index:9999;' +
-                    'box-shadow:0 10px 30px rgba(0,0,0,0.5);max-width:500px;text-align:center;line-height:1.5; border: 2px solid #eab308;';
-                document.body.appendChild(notice);
-            }
-            const mail = 'webmaster@birchville.org';
-            const subject = encodeURIComponent(`Änderung: ${filename}`);
-            const bodyText = `Hallo Webmaster,\n\nIm Anhang findest du die überarbeitete Datei "${filename}" aus dem QA-Viewer.\n\nBitte ins Repository pushen.\n\nLiebe Grüße,\n[Dein Name]\n\n(Achtung: Bitte vergiss nicht, die soeben heruntergeladene Datei hier manuell als Anhang hinzuzufügen!)`;
-            const body = encodeURIComponent(bodyText);
-            
-            notice.innerHTML = `✓ Heruntergeladen: <strong>${filename}</strong><br>` +
-                `<span style="font-size:0.85rem; opacity:0.8;">(Die Datei befindet sich nun in Ihrem <strong>Downloads-Ordner</strong>)</span><br><br>` +
-                `<div style="font-size:0.9rem; opacity:0.9; margin-bottom:1rem; background:rgba(255,255,255,0.1); padding:0.75rem; border-radius:6px; text-align:left; line-height:1.4;">` +
-                `<strong style="color:#eab308">WICHTIG:</strong> Aus Sicherheitsgründen dürfen Webserver keine E-Mails automatisch im Hintergrund versenden oder Dateien eigenmächtig anhängen!<br><br>` +
-                `Pfad zum Suchen der Datei für den E-Mail-Anhang:<br>` +
-                `<code style="background:rgba(0,0,0,0.3); padding:2px 4px; border-radius:3px;">Mac: ~/Downloads/</code><br>` +
-                `<code style="background:rgba(0,0,0,0.3); padding:2px 4px; border-radius:3px; display:inline-block; margin-top:4px;">Win: C:\\Users\\[DeinName]\\Downloads\\</code><br><br>` +
-                `Bitte klicken Sie auf den Button unten, um Ihr E-Mail-Programm zu öffnen, und ziehen Sie die Datei dann manuell in den Anhang.` +
-                `</div>` +
-                `<a href="mailto:${mail}?subject=${subject}&body=${body}" ` +
-                `style="display:inline-block; background:#eab308; color:#03192e; text-decoration:none; padding:0.6rem 1.2rem; border-radius:6px; font-weight:600;">E-Mail manuell öffnen</a>`;
-            notice.style.display = 'block';
-            clearTimeout(notice._timer);
-            notice._timer = setTimeout(() => { notice.style.display = 'none'; }, 15000);
-        }
-
-        window._qaBrokerActive = false;
-        window._qaBrokerStatus = null;
-        async function detectQaBroker() {
-            try {
-                const res = await fetch('/api/qa/me', { cache: 'no-store' });
-                window._qaBrokerStatus = res.status;
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data && data.authenticated) {
-                    window._qaBrokerActive = true;
-                    const badge = document.getElementById('broker-user-badge');
-                    if (badge) {
-                        badge.textContent = `👤 ${data.name || data.user}`;
-                        badge.title = `Authelia Zero-PAT aktiv (${data.groups ? data.groups.join(', ') : ''})`;
-                        badge.style.display = 'inline-block';
-                    }
-                }
-            } catch (_) {
-                // Static hosting / github.io without local broker -> fallback to PAT / local FS
-            }
-        }
-        window._qaBrokerReady = detectQaBroker();
-
-        function getGitHubToken() {
-            let token = localStorage.getItem('github_pat');
-            if (!token) {
-                token = prompt('Please enter your GitHub Personal Access Token (PAT) to edit files:\n\n(Please ask webmaster@birchville.org for author access permission)');
-                if (token) {
-                    localStorage.setItem('github_pat', token.trim());
-                }
-            }
-            return token ? token.trim() : null;
-        }
-
-        async function openCloudFile() {
-            if (window._qaBrokerReady) await window._qaBrokerReady;
+        function getCurrentEditMetadata() {
             const mdPath = getTargetLessonPath();
-            const filepath = 'docs/' + mdPath + '.md';
-            const editorLang = mdPath.match(/^([a-z]{2})\//) ? mdPath.match(/^([a-z]{2})\//)[1] : 'de';
+            const numMatch = mdPath.match(/(\d+)$/);
+            const lessonNum = numMatch ? numMatch[1].padStart(2, '0') : lessonInput.value.padStart(2, '0');
+            const langMatch = mdPath.match(/^([a-z]{2,3}(?:-[A-Z]{2})?)\//i);
+            const lang = langMatch ? langMatch[1] : 'de';
+            return {
+                mdPath,
+                repoPath: 'docs/' + mdPath + '.md',
+                lang,
+                lessonNum,
+                downloadName: `${lang}-lektion${lessonNum}.md`
+            };
+        }
 
-            const btn = document.getElementById('btn-cloud-load');
-            const origBtnText = btn ? btn.textContent : 'Load from Cloud';
-            let loadedOk = false;
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = 'Loading...';
-            }
-
-            async function fetchGithubFile(ref, authToken) {
-                const headers = { 'Accept': 'application/vnd.github.v3+json' };
-                if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
-                return fetch(`https://api.github.com/repos/birchville-org/sanskritkurs-payer/contents/${filepath}?ref=${ref}`, {
-                    headers,
-                    cache: 'no-store'
-                });
-            }
-
-            try {
-                let content = '';
-                if (window._qaBrokerActive) {
-                    const res = await fetch(`/api/qa/file?path=${encodeURIComponent(filepath)}`, { cache: 'no-store' });
-                    const data = await res.json();
-                    if (!res.ok) throw new Error(data.error || 'Broker-Fehler beim Laden.');
-                    content = data.content;
-                } else {
-                    let storedToken = null;
-                    try {
-                        storedToken = (localStorage.getItem('github_pat') || '').trim() || null;
-                    } catch (_) {}
-
-                    let res = await fetchGithubFile('author-drafts', storedToken);
-                    if (res.status === 401 && storedToken) {
-                        try { localStorage.removeItem('github_pat'); } catch (_) {}
-                        storedToken = null;
-                        res = await fetchGithubFile('author-drafts', null);
-                    }
-                    const isRateLimited = (r) => r.status === 403 && r.headers.get('X-RateLimit-Remaining') === '0';
-                    if (!res.ok && !isRateLimited(res)) {
-                        res = await fetchGithubFile('main', storedToken);
-                        if (res.status === 401 && storedToken) {
-                            try { localStorage.removeItem('github_pat'); } catch (_) {}
-                            storedToken = null;
-                            res = await fetchGithubFile('main', null);
-                        }
-                    }
-                    if (!res.ok) {
-                        if (isRateLimited(res)) {
-                            throw new Error('GitHub-API-Rate-Limit erreicht. Bitte kurz warten und erneut versuchen.');
-                        }
-                        if (res.status === 401 || res.status === 403) {
-                            throw new Error('GitHub-API-Zugriff verweigert (HTTP ' + res.status + ').');
-                        }
-                        throw new Error('Datei nicht gefunden (HTTP ' + res.status + ').');
-                    }
-                    const data = await res.json();
-                    content = decodeBase64Utf8(data.content);
-                }
-
-                const cleanContent = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-                const editorInput = document.getElementById('editor-input');
-                editorInput.value = stripFrontmatter(cleanContent);
-                window._originalEditorContentText = editorInput.value;
-                window._fileHandle = null;
-                window._currentCloudFile = filepath;
-                if (cmEditor) {
-                    QaEditor.setDoc(cmEditor, editorInput.value);
-                    const offset = window._editorFrontmatter ? (window._editorFrontmatter.split('\n').length - 1) : 0;
-                    QaEditor.setFirstLine(cmEditor, offset + 1);
-                }
-                updateSyntaxLang(editorLang);
-                updateSaveButtonState();
-                editorInput.placeholder = 'Enter Markdown here…';
-                document.getElementById('btn-file-menu').textContent = 'File (☁️ ' + mdPath.split('/').pop() + '.md) ▾';
-                if (!viewMode.startsWith('edit')) {
-                    setViewMode('edit-3col', '3-Col Edit', true);
-                }
-                renderPreview();
-                if (cmEditor) setTimeout(() => cmEditor.requestMeasure(), 100);
-                loadedOk = true;
-            } catch (e) {
-                alert('ERROR beim Laden aus der Cloud: ' + e.message);
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    if (loadedOk) {
-                        btn.textContent = '✓ Loaded';
-                        setTimeout(() => { btn.textContent = origBtnText; }, 1800);
-                    } else {
-                        btn.textContent = origBtnText;
-                    }
-                }
+        function handlePrimaryAction() {
+            if (!viewMode.startsWith('edit')) {
+                setViewMode('edit-3col', '3-Col Edit');
+            } else {
+                openSubmitModal();
             }
         }
+
+        function openSubmitModal() {
+            const meta = getCurrentEditMetadata();
+            const fileEl = document.getElementById('submit-modal-file');
+            if (fileEl) fileEl.textContent = meta.repoPath;
+            const feedback = document.getElementById('submit-modal-feedback');
+            if (feedback) {
+                feedback.style.display = 'none';
+                feedback.replaceChildren();
+            }
+            const modal = document.getElementById('submit-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeSubmitModal() {
+            const modal = document.getElementById('submit-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const submitModal = document.getElementById('submit-modal');
+                const helpModal = document.getElementById('help-modal');
+                const exitModal = document.getElementById('exit-confirm-modal');
+                if (submitModal && submitModal.style.display === 'flex') closeSubmitModal();
+                if (helpModal && helpModal.style.display === 'flex') helpModal.style.display = 'none';
+                if (exitModal && exitModal.style.display === 'flex') exitModal.style.display = 'none';
+            }
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && viewMode.startsWith('edit')) {
+                e.preventDefault();
+                if (window._fileHandle) {
+                    saveLocalFile();
+                } else {
+                    openSubmitModal();
+                }
+            }
+        });
+
         const KNOWN_CONTAINER_TYPES = ['center', 'media', 'note-box', 'notebox', 'tip', 'warning', 'info', 'danger',
             'grammar-box', 'grammarbox', 'warning-box', 'warningbox', 'verse-box', 'versebox',
             'indent', 'laut-table', 'lauttable', 'compact', 'grammar-note', 'deleteme-box', 'deletemebox',
@@ -2071,21 +1957,8 @@
             return { text: out.join('\n'), modified: modified };
         }
 
-        async function saveCloudFile() {
-            if (!window._currentCloudFile) {
-                alert('Bitte zuerst eine Datei laden.');
-                return;
-            }
-            if (window._qaBrokerReady) await window._qaBrokerReady;
-            let token = null;
-            if (!window._qaBrokerActive) {
-                token = getGitHubToken();
-                if (!token) return;
-            }
-
+        function prepareEditorMarkdownForSave() {
             const editorInput = document.getElementById('editor-input');
-            const btn = document.getElementById('menu-save');
-
             const currentValue = cmEditor ? cmEditor.state.doc.toString() : editorInput.value;
             const repair = autoRepairContainerSyntax(currentValue);
             if (repair.modified) {
@@ -2101,102 +1974,163 @@
                         editorInput.scrollTop = scroll;
                     } catch (_) {}
                 }
+                const btn = document.getElementById('btn-primary-action');
                 if (btn) {
                     btn.style.backgroundColor = '#eab308';
-                    setTimeout(() => { btn.style.backgroundColor = ''; }, 1000);
+                    setTimeout(() => { btn.style.backgroundColor = '#2563eb'; }, 1000);
                 }
             }
+            const bodyText = cmEditor ? cmEditor.state.doc.toString() : editorInput.value;
+            return {
+                bodyText,
+                fullText: (window._editorFrontmatter || '') + bodyText,
+                repaired: repair.modified
+            };
+        }
 
-            const savedValue = cmEditor ? cmEditor.state.doc.toString() : editorInput.value;
-            const text = (window._editorFrontmatter || '') + savedValue;
-            const base64Content = btoa(unescape(encodeURIComponent(text)));
-
-            if (btn) btn.textContent = 'Speichert...';
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (_) {}
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
             try {
-                if (window._qaBrokerActive) {
-                    const brokerRes = await fetch('/api/qa/file', {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            path: window._currentCloudFile,
-                            content: text
-                        })
-                    });
-                    const brokerData = await brokerRes.json();
-                    if (!brokerRes.ok) {
-                        throw new Error(brokerData.error || 'Broker-Speichern fehlgeschlagen.');
-                    }
-                } else {
-                    const owner = 'birchville-org';
-                    const repo = 'sanskritkurs-payer';
-                    const branch = 'author-drafts';
-                    const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' };
+                ok = document.execCommand('copy');
+            } catch (_) {}
+            ta.remove();
+            return ok;
+        }
 
-                    let branchRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/branches/${branch}`, { headers });
-                    if (!branchRes.ok) {
-                        const mainRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/main`, { headers });
-                        const mainData = await mainRes.json();
-                        await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
-                            method: 'POST',
-                            headers,
-                            body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: mainData.object.sha })
-                        });
-                    }
+        function triggerMarkdownDownload(filename, content) {
+            const a = document.createElement('a');
+            a.download = filename;
+            a.href = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
 
-                    let fileSha = undefined;
-                    const fileRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${window._currentCloudFile}?ref=${branch}`, { headers });
-                    if (fileRes.ok) {
-                        const fileData = await fileRes.json();
-                        fileSha = fileData.sha;
-                    }
+        function renderSubmitFeedback(buildContentFn) {
+            const box = document.getElementById('submit-modal-feedback');
+            if (!box) return;
+            box.replaceChildren();
+            buildContentFn(box);
+            box.style.display = 'block';
+        }
 
-                    const updateRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${window._currentCloudFile}`, {
-                        method: 'PUT',
-                        headers,
-                        body: JSON.stringify({
-                            message: `Redaktionelle Änderung: ${window._currentCloudFile}`,
-                            content: base64Content,
-                            branch: branch,
-                            sha: fileSha
-                        })
-                    });
-                    
-                    if (!updateRes.ok) {
-                        if (updateRes.status === 401 || updateRes.status === 403) throw new Error('Token ungültig oder keine Schreibrechte.');
-                        throw new Error('Speichern auf GitHub fehlgeschlagen (Status ' + updateRes.status + ')');
-                    }
+        async function submitViaDownloadAndEmail() {
+            const meta = getCurrentEditMetadata();
+            const { bodyText, fullText } = prepareEditorMarkdownForSave();
+            triggerMarkdownDownload(meta.downloadName, fullText);
+            window._originalEditorContentText = bodyText;
+            updateSaveButtonState();
 
-                    const prsRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls?head=${owner}:${branch}&base=main&state=open`, { headers });
-                    const prsData = await prsRes.json();
-                    if (prsData.length === 0) {
-                        await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls`, {
-                            method: 'POST',
-                            headers,
-                            body: JSON.stringify({
-                                title: 'Redaktionelle Änderungen (QA-Viewer)',
-                                head: branch,
-                                base: 'main',
-                                body: 'Automatischer Pull Request des QA-Viewers.\nBitte Änderungen im "Files changed" Tab prüfen und dann mergen.'
-                            })
-                        });
-                    }
+            const mail = 'webmaster@birchville.cc';
+            const subject = encodeURIComponent(`QA Correction: ${meta.repoPath}`);
+            const body = encodeURIComponent(
+                `Hello Webmaster,\n\nAttached is my revised version of "${meta.repoPath}" (${meta.downloadName}) from the QA Viewer.\n\nBest regards,\n`
+            );
+            const mailtoUrl = `mailto:${mail}?subject=${subject}&body=${body}`;
+
+            renderSubmitFeedback((box) => {
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight:600; margin-bottom:0.4rem;';
+                title.textContent = `✓ Downloaded "${meta.downloadName}" to your Downloads folder.`;
+
+                const note = document.createElement('p');
+                note.style.cssText = 'margin:0 0 0.75rem 0; font-size:0.88rem; opacity:0.9; line-height:1.45;';
+                note.textContent = `Open your email client below, attach "${meta.downloadName}" from Downloads, and send it to ${mail}.`;
+
+                const actions = document.createElement('div');
+                actions.style.cssText = 'display:flex; gap:0.6rem; flex-wrap:wrap;';
+
+                const mailLink = document.createElement('a');
+                mailLink.href = mailtoUrl;
+                mailLink.textContent = 'Open Email App';
+                mailLink.style.cssText = 'display:inline-block; background:#eab308; color:#03192e; text-decoration:none; padding:0.45rem 0.9rem; border-radius:6px; font-weight:600; font-size:0.85rem;';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.textContent = 'Copy Markdown';
+                copyBtn.style.cssText = 'background:transparent; color:var(--color-ink, #03192e); border:1px solid var(--color-slate, #48626e); padding:0.45rem 0.9rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;';
+                copyBtn.onclick = async () => {
+                    const ok = await copyTextToClipboard(fullText);
+                    copyBtn.textContent = ok ? '✓ Copied' : 'Copy failed';
+                    setTimeout(() => { copyBtn.textContent = 'Copy Markdown'; }, 1800);
+                };
+
+                actions.appendChild(mailLink);
+                actions.appendChild(copyBtn);
+                box.appendChild(title);
+                box.appendChild(note);
+                box.appendChild(actions);
+            });
+        }
+
+        async function submitViaGitHubWebEdit() {
+            const meta = getCurrentEditMetadata();
+            const { bodyText, fullText } = prepareEditorMarkdownForSave();
+            const copied = await copyTextToClipboard(fullText);
+            const editUrl = `https://github.com/birchville-org/sanskritkurs-payer/edit/main/${meta.repoPath}`;
+            window.open(editUrl, '_blank', 'noopener');
+            window._originalEditorContentText = bodyText;
+            updateSaveButtonState();
+
+            renderSubmitFeedback((box) => {
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight:600; margin-bottom:0.4rem;';
+                title.textContent = copied
+                    ? `✓ Markdown copied to clipboard and opened ${meta.repoPath} on GitHub.`
+                    : `Opened ${meta.repoPath} on GitHub (use "Copy Markdown Again" below if clipboard was blocked).`;
+
+                const list = document.createElement('ol');
+                list.style.cssText = 'margin:0.35rem 0 0.75rem 1.25rem; padding:0; font-size:0.88rem; line-height:1.5; opacity:0.92;';
+                const steps = [
+                    'Select all text in the GitHub editor (Cmd+A / Ctrl+A) and paste (Cmd+V / Ctrl+V).',
+                    'Click "Commit changes..." in the top-right corner.',
+                    'Choose "Propose changes" — GitHub creates the Pull Request automatically without any token.'
+                ];
+                for (const s of steps) {
+                    const li = document.createElement('li');
+                    li.textContent = s;
+                    list.appendChild(li);
                 }
 
-                window._originalEditorContentText = savedValue;
-                updateSaveButtonState();
-                if (btn) {
-                    btn.textContent = '✓ Saved';
-                    setTimeout(() => { btn.textContent = 'Save'; }, 1800);
-                }
-            } catch (e) {
-                console.error(e);
-                alert('ERROR beim Speichern: ' + e.message);
-                if (e.message.includes('Token')) localStorage.removeItem('github_pat');
-                if (btn) {
-                    btn.textContent = '❌ ERROR';
-                    setTimeout(() => { btn.textContent = 'Save'; }, 1800);
-                }
-            }
+                const actions = document.createElement('div');
+                actions.style.cssText = 'display:flex; gap:0.6rem; flex-wrap:wrap;';
+
+                const ghLink = document.createElement('a');
+                ghLink.href = editUrl;
+                ghLink.target = '_blank';
+                ghLink.rel = 'noopener';
+                ghLink.textContent = 'Open GitHub Editor ↗';
+                ghLink.style.cssText = 'display:inline-block; background:#2563eb; color:white; text-decoration:none; padding:0.45rem 0.9rem; border-radius:6px; font-weight:600; font-size:0.85rem;';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.textContent = 'Copy Markdown Again';
+                copyBtn.style.cssText = 'background:transparent; color:var(--color-ink, #03192e); border:1px solid var(--color-slate, #48626e); padding:0.45rem 0.9rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;';
+                copyBtn.onclick = async () => {
+                    const ok = await copyTextToClipboard(fullText);
+                    copyBtn.textContent = ok ? '✓ Copied' : 'Copy failed';
+                    setTimeout(() => { copyBtn.textContent = 'Copy Markdown Again'; }, 1800);
+                };
+
+                actions.appendChild(ghLink);
+                actions.appendChild(copyBtn);
+                box.appendChild(title);
+                box.appendChild(list);
+                box.appendChild(actions);
+            });
         }
 
         async function openFile() {
@@ -2224,7 +2158,7 @@
                     QaEditor.setFirstLine(cmEditor, offset + 1);
                 }
                 updateSaveButtonState();
-                document.getElementById('btn-file-menu').textContent = 'File (📄 ' + handle.name + ') ▾';
+                document.getElementById('btn-file-menu').textContent = 'Local (📄 ' + handle.name + ') ▾';
                 renderPreview();
             } catch (e) {
                 if (e.name !== 'AbortError') console.error('Öffnen fehlgeschlagen:', e);
@@ -2269,149 +2203,57 @@
             }
         }
 
-        async function saveEditor() {
-            if (window._currentCloudFile) return saveCloudFile();
-            const editorInput = document.getElementById('editor-input');
-            const btn = document.getElementById('menu-save');
+        async function saveLocalFile() {
+            const { bodyText, fullText } = prepareEditorMarkdownForSave();
+            const meta = getCurrentEditMetadata();
 
-            const currentValue = cmEditor ? cmEditor.state.doc.toString() : editorInput.value;
-            const repair = autoRepairContainerSyntax(currentValue);
-            if (repair.modified) {
-                if (cmEditor) {
-                    QaEditor.setDoc(cmEditor, repair.text, { preserveState: true });
-                } else {
-                    const start = editorInput.selectionStart;
-                    const end = editorInput.selectionEnd;
-                    const scroll = editorInput.scrollTop;
-                    editorInput.value = repair.text;
-                    try {
-                        editorInput.setSelectionRange(start, end);
-                        editorInput.scrollTop = scroll;
-                    } catch (_) {}
-                }
-                if (btn) {
-                    btn.style.backgroundColor = '#eab308'; // yellow warning color flash
-                    setTimeout(() => { btn.style.backgroundColor = ''; }, 1000);
-                }
-            }
-
-            const savedValue = cmEditor ? cmEditor.state.doc.toString() : editorInput.value;
-            const text = (window._editorFrontmatter || '') + savedValue;
-
-            // File System Access API — direktes Rückschreiben
             if (window._fileHandle) {
                 try {
                     const writable = await window._fileHandle.createWritable();
-                    await writable.write(text);
+                    await writable.write(fullText);
                     await writable.close();
-                    window._originalEditorContentText = savedValue;
+                    window._originalEditorContentText = bodyText;
                     updateSaveButtonState();
-                    if (btn) {
-                        btn.textContent = '✓ Saved';
-                        setTimeout(() => { btn.textContent = 'Save'; }, 1800);
+                    closeSubmitModal();
+                    const primaryBtn = document.getElementById('btn-primary-action');
+                    if (primaryBtn && viewMode.startsWith('edit')) {
+                        primaryBtn.textContent = '✓ Saved Locally';
+                        setTimeout(() => { updateSaveButtonState(); }, 1800);
                     }
-                    showSaveNotice(window._fileHandle.name);
                     return;
                 } catch (e) {
                     console.error('Schreiben fehlgeschlagen:', e);
                 }
             }
 
-            // Fallback: Save As via showSaveFilePicker
             if (window.showSaveFilePicker) {
                 try {
-                    const num = document.getElementById('lesson-num').value.padStart(2, '0');
                     const handle = await window.showSaveFilePicker({
-                        suggestedName: 'lektion' + num + '.md',
+                        suggestedName: meta.downloadName,
                         types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }],
                         excludeAcceptAllOption: true
                     });
                     window._fileHandle = handle;
-                    document.getElementById('btn-file-menu').textContent = 'File (📄 ' + handle.name + ') ▾';
+                    document.getElementById('btn-file-menu').textContent = 'Local (📄 ' + handle.name + ') ▾';
                     const writable = await handle.createWritable();
-                    await writable.write(text);
+                    await writable.write(fullText);
                     await writable.close();
-                    window._originalEditorContentText = savedValue;
+                    window._originalEditorContentText = bodyText;
                     updateSaveButtonState();
-                    if (btn) {
-                        btn.textContent = '✓ Saved';
-                        setTimeout(() => { btn.textContent = 'Save'; }, 1800);
+                    closeSubmitModal();
+                    const primaryBtn = document.getElementById('btn-primary-action');
+                    if (primaryBtn && viewMode.startsWith('edit')) {
+                        primaryBtn.textContent = '✓ Saved Locally';
+                        setTimeout(() => { updateSaveButtonState(); }, 1800);
                     }
-                    showSaveNotice(handle.name);
                     return;
                 } catch (e) {
                     if (e.name === 'AbortError') return;
                 }
             }
 
-            // Letzter Fallback: Download
-            fallbackSave(text, btn);
-        }
-
-        async function saveAsEditor() {
-            if (!window.showSaveFilePicker) {
-                alert('File System Access API nicht unterstützt (Chrome/Edge erforderlich).');
-                return;
-            }
-            const editorInput = document.getElementById('editor-input');
-            const btn = document.getElementById('menu-save');
-            const currentValue = cmEditor ? cmEditor.state.doc.toString() : editorInput.value;
-            const text = (window._editorFrontmatter || '') + currentValue;
-            
-            try {
-                const num = document.getElementById('lesson-num').value.padStart(2, '0');
-                const handle = await window.showSaveFilePicker({
-                    suggestedName: 'lektion' + num + '.md',
-                    types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }],
-                    excludeAcceptAllOption: true
-                });
-                window._fileHandle = handle;
-                document.getElementById('btn-file-menu').textContent = 'File (📄 ' + handle.name + ') ▾';
-                const writable = await handle.createWritable();
-                await writable.write(text);
-                await writable.close();
-                window._originalEditorContentText = currentValue;
-                updateSaveButtonState();
-                if (btn) {
-                    btn.textContent = '✓ Saved';
-                    setTimeout(() => { btn.textContent = 'Save'; }, 1800);
-                }
-                showSaveNotice(handle.name);
-            } catch (e) {
-                if (e.name !== 'AbortError') console.error('Save As fehlgeschlagen:', e);
-            }
-        }
-
-        function fallbackSave(text, btn) {
-            const num = document.getElementById('lesson-num').value.padStart(2, '0');
-            const filename = 'lektion' + num + '.md';
-
-            const a = document.createElement('a');
-            a.download = filename;
-            a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
-            a.click();
-            URL.revokeObjectURL(a.href);
-            
-            window._originalEditorContentText = editorInput.value;
-            updateSaveButtonState();
-            
-            btn.textContent = '✓ Downloaded';
-            setTimeout(() => { btn.textContent = 'Save'; }, 1800);
-            showSaveNotice(filename);
-
-            // (Auto-open disabled intentionally by user request)
-        }
-
-        function triggerDownloadAndMail() {
-            const editorInput = document.getElementById('editor-input');
-            const btn = document.getElementById('btn-save');
-            const text = (window._editorFrontmatter || '') + editorInput.value;
-            fallbackSave(text, btn);
-        }
-
-        function triggerSaveLocal() {
-            // Immer den Cloud/API-Save nutzen, da der Vite-Server jetzt /api/save unterstützt
-            saveCloudFile();
+            openSubmitModal();
+            await submitViaDownloadAndEmail();
         }
 
         // --- Header matching utilities ---
@@ -2969,24 +2811,34 @@
         </div>
     </div>
 
-    <!-- SAVE MODAL -->
-    <div id="save-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(3,25,46,0.8); z-index:10000; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
-        <div style="background:var(--color-parchment, #fcf9f2); color:var(--color-ink, #03192e); width:90%; max-width:600px; border-radius:12px; padding:2rem; box-shadow:0 10px 30px rgba(0,0,0,0.5); position:relative; font-family:'Inter', sans-serif;">
-            <button onclick="document.getElementById('save-modal').style.display='none'" style="position:absolute; top:1.5rem; right:1.5rem; background:none; border:none; font-size:2rem; cursor:pointer; color:var(--color-slate, #48626e); line-height:1;">&times;</button>
-            <h2 style="margin-top:0; border-bottom:2px solid var(--color-slate, #48626e); padding-bottom:0.5rem; font-family:'Newsreader', serif;">How would you like to save?</h2>
-            
-            <div style="display:flex; flex-direction:column; gap:1rem; margin-top:2rem;">
-                <!-- OPTION 1: DOWNLOAD & MAIL -->
-                <button onclick="document.getElementById('save-modal').style.display='none'; triggerDownloadAndMail();" style="display:flex; flex-direction:column; align-items:flex-start; background:#eab308; color:#03192e; border:none; padding:1rem 1.5rem; border-radius:8px; cursor:pointer; text-align:left; transition:opacity 0.2s;" onmouseover="this.style.opacity=0.9" onmouseout="this.style.opacity=1">
-                    <strong style="font-size:1.1rem; margin-bottom:0.25rem;">1. Download & Email to Webmaster</strong>
-                    <span style="font-size:0.9rem; opacity:0.9;">Downloads the file. Send this to webmaster@birchville.org. (Changes are only visible once pushed). Standard option for external authors.</span>
+    <!-- SUBMIT MODAL -->
+    <div id="submit-modal" onclick="if (event.target === this) closeSubmitModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(3,25,46,0.8); z-index:10000; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
+        <div style="background:var(--color-parchment, #fcf9f2); color:var(--color-ink, #03192e); width:90%; max-width:620px; border-radius:12px; padding:2rem; box-shadow:0 10px 30px rgba(0,0,0,0.5); position:relative; font-family:'Inter', sans-serif; border:1px solid var(--color-slate, #48626e);">
+            <button onclick="closeSubmitModal()" aria-label="Close" style="position:absolute; top:1.25rem; right:1.25rem; background:none; border:none; font-size:2rem; cursor:pointer; color:var(--color-slate, #48626e); line-height:1;">&times;</button>
+            <h2 style="margin-top:0; margin-bottom:0.35rem; font-family:'Newsreader', serif;">Submit Changes</h2>
+            <p style="margin:0 0 1.25rem 0; font-size:0.88rem; opacity:0.85; border-bottom:1px solid var(--color-slate, #48626e); padding-bottom:0.75rem;">
+                Target file: <code id="submit-modal-file" style="background:var(--color-parchment-dark, #f1eee7); padding:2px 6px; border-radius:4px;">docs/lektionen/lektion01.md</code>
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:0.9rem;">
+                <!-- OPTION 1: DOWNLOAD & EMAIL -->
+                <button type="button" onclick="submitViaDownloadAndEmail()" id="btn-submit-email" style="display:flex; flex-direction:column; align-items:flex-start; background:#eab308; color:#03192e; border:none; padding:1rem 1.35rem; border-radius:8px; cursor:pointer; text-align:left; transition:opacity 0.2s;" onmouseover="this.style.opacity=0.9" onmouseout="this.style.opacity=1">
+                    <strong style="font-size:1.05rem; margin-bottom:0.25rem;">1. Download &amp; Email to Webmaster (Recommended)</strong>
+                    <span style="font-size:0.88rem; opacity:0.9;">No account or token needed. Downloads the edited Markdown file and prepares an email to webmaster@birchville.cc.</span>
                 </button>
 
-                <!-- OPTION 2: LOCAL REPO -->
-                <button onclick="document.getElementById('save-modal').style.display='none'; triggerSaveLocal();" style="display:flex; flex-direction:column; align-items:flex-start; background:var(--color-slate, #48626e); color:#fcf9f2; border:none; padding:1rem 1.5rem; border-radius:8px; cursor:pointer; text-align:left; transition:opacity 0.2s;" onmouseover="this.style.opacity=0.9" onmouseout="this.style.opacity=1">
-                    <strong style="font-size:1.1rem; margin-bottom:0.25rem;">2. Write directly to cloned Repo</strong>
-                    <span style="font-size:0.9rem; opacity:0.9;">Writes directly to your hard drive via the browser API. (Changes instantly visible in the live preview). Only works if the local dev server is running.</span>
+                <!-- OPTION 2: GITHUB WEB PR (ZERO-PAT) -->
+                <button type="button" onclick="submitViaGitHubWebEdit()" id="btn-submit-github" style="display:flex; flex-direction:column; align-items:flex-start; background:#2563eb; color:#ffffff; border:none; padding:1rem 1.35rem; border-radius:8px; cursor:pointer; text-align:left; transition:opacity 0.2s;" onmouseover="this.style.opacity=0.9" onmouseout="this.style.opacity=1">
+                    <strong style="font-size:1.05rem; margin-bottom:0.25rem;">2. Submit Pull Request on GitHub (No Token Needed)</strong>
+                    <span style="font-size:0.88rem; opacity:0.92;">Copies your Markdown to the clipboard and opens the file directly on GitHub to create a Pull Request.</span>
                 </button>
+            </div>
+
+            <div id="submit-modal-feedback" style="display:none; margin-top:1.1rem; padding:0.95rem 1.1rem; border-radius:8px; background:var(--color-parchment-dark, #f1eee7); border:1px solid var(--color-slate, #48626e);"></div>
+
+            <div style="margin-top:1.2rem; padding-top:0.85rem; border-top:1px solid rgba(72,98,110,0.25); font-size:0.86rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <span style="opacity:0.8;">Working on a local clone?</span>
+                <button type="button" onclick="saveLocalFile()" id="btn-submit-local" style="background:none; border:none; color:#2563eb; text-decoration:underline; cursor:pointer; padding:0; font-family:inherit; font-size:0.86rem; font-weight:600;">Save directly to disk (File System Access API)</button>
             </div>
         </div>
     </div>

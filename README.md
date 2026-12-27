@@ -4,7 +4,7 @@
 >
 > 🌐 **Online-Kurs (GitHub Pages):** [https://docs.birchville.org/sanskritkurs-payer/](https://docs.birchville.org/sanskritkurs-payer/)  
 > 📚 **Entwickler-Dokumentation (MkDocs):** [https://docs.birchville.org/sanskritkurs-payer/dev-docs/](https://docs.birchville.org/sanskritkurs-payer/dev-docs/)  
-> 🛠️ **Redaktions- & QA-Gateway (Authelia):** [https://payer.birchville.org/qa_viewer.html](https://payer.birchville.org/qa_viewer.html)  
+> 🛠️ **QA- & Redaktions-Viewer:** [https://payer.birchville.org/qa_viewer.html](https://payer.birchville.org/qa_viewer.html)  
 > 🏛️ **Birchville Portal:** [https://birchville.org](https://birchville.org)
 
 This repository contains the migrated and modernized version of the original Sanskrit course by Alois Payer. The content has been algorithmically parsed, cleaned of legacy HTML clutter, and reconstructed into a modern static documentation site using [VitePress](https://vitepress.dev/).

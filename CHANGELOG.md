@@ -3,6 +3,19 @@
 Alle wesentlichen Änderungen in diesem Projekt werden in dieser Datei nachgehalten.
 Wir orientieren uns am Prinzip des [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.2.0] - 2026-12-27
+### Geändert
+- **Statischer Zero-PAT QA-Viewer (`docs/public/qa_viewer.html`, `docs/public/qa_help.md`, `docs/en/index.md`, `README.md`)**: `Load from Cloud`, GitHub-PAT-Prompt und `/api/qa/*`-Probing entfernt; durch einheitlichen Ablauf `Edit Lesson` -> `Submit Changes` (`Download & Email` an `webmaster@birchville.cc` oder Zero-PAT GitHub-Web-PR mit automatischer Zwischenablage-Kopie sowie optionalem `Local ▾` File-System-Zugriff) ersetzt.
+- **Editor-Standard (`docs/public/qa_viewer.html`)**: Vim-Modus auf `VIM: OFF` als Standard geändert; `Cmd/Ctrl+S` öffnet das Einreichen bzw. speichert direkt bei geöffnetem lokalem Datei-Handle, `Escape` schliesst Modals.
+- **Docker & Nginx (`Dockerfile`, `nginx.conf`, entfernt `scripts/qa_auth_broker.py`, `scripts/docker-entrypoint.sh`)**: Auf reines statisches `nginx:alpine`-Hosting ohne Python3 und `/api/qa/`-Proxy reduziert.
+- **Service Worker (`docs/public/sw.js`)**: `CACHE_VERSION` auf `payer-v32-r1` erhöht.
+
+### Behoben
+- **Original-HTML-Bildpfade auf Subpath-Hosting (`docs/public/qa/lektion01.html` – `lektion61.html`)**: Alle 458 `src="/images/`-Pfade in den 61 Original-HTML-Lektionen byte-erhaltend auf `src="../images/` umgestellt.
+
+### Hinzugefügt
+- **Automatisierte Tests (`scripts/tests/qa_viewer_and_css.test.mjs`)**: Prüfungen auf Option-A-Workflow, `VIM: OFF`-Standard, Entfernung von `/api/qa/` und `github_pat` sowie relative `../images/`-Pfade in allen 61 `qa/lektion*.html`-Dateien.
+
 ## [3.1.1] - 2026-12-27
 ### Behoben
 - **QA Viewer `View (Rendered)` (`PayerPwaBack.vue`, `custom.css`, `PayerDictionarySettings.vue`)**: Unsichere `:global(...)`-Selektoren aus `<style scoped>` entfernt; `html.is-embedded .payer-pwa-nav` nach `custom.css` verlagert und Dark-Mode-Regeln auf `.dark .dict-settings-group` beschränkt, sodass eingebettete Lektionen sichtbar bleiben und `.dark`-Styles nicht global lecken.

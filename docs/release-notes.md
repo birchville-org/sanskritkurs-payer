@@ -8,6 +8,18 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 3.2.0 (December 2026)
+
+**Focus:** *Vereinfachter statischer Zero-PAT QA-Viewer für externe Autoren & Subpath-Bildfix*
+
+### ✨ Features & Fixes
+- **Statischer Zero-PAT QA-Viewer (`docs/public/qa_viewer.html`, `qa_help.md`, `docs/en/index.md`, `README.md`)**: `Load from Cloud`, GitHub-PAT-Abfrage (`prompt()`) und Authelia-Broker-Prüfung entfernt und durch einen einheitlichen Primär-Ablauf `Edit Lesson` -> `Submit Changes` (`Cmd/Ctrl+S` / `Escape`) ersetzt. Externe Autoren können Änderungen entweder per 1-Klick als `<lang>-lektionXX.md` herunterladen und direkt per E-Mail an `webmaster@birchville.cc` senden oder (mit GitHub-Konto, ohne PAT) per Clipboard-Kopie direkt auf der GitHub-Editierseite als Pull Request vorschlagen; optional bleibt direktes lokales Öffnen/Speichern via File System Access API (`Local ▾`) verfügbar.
+- **Standardmodus `VIM: OFF`**: Der Markdown-Editor startet im regulären Eingabemodus (`VIM: OFF`) statt im Vim-Normalmodus (weiterhin per Button umschaltbar).
+- **Subpath-Bildpfade im Original-HTML (`docs/public/qa/lektion01.html` – `lektion61.html`)**: Alle `458` Bildreferenzen (`src="/images/...`) in den 61 historischen Original-Lektionen byte-erhaltend auf relative Pfade (`src="../images/...`) umgestellt, sodass Bilder auch unter `/sanskritkurs-payer/` auf GitHub Pages laden.
+- **Infrastruktur & Tests (`Dockerfile`, `nginx.conf`, `sw.js`, `scripts/tests/qa_viewer_and_css.test.mjs`)**: Ungenutzte Broker-Dateien (`scripts/qa_auth_broker.py`, `scripts/docker-entrypoint.sh`) sowie `location /api/qa/` aus `nginx.conf` und `python3` aus `Dockerfile` entfernt; `CACHE_VERSION` im Service Worker auf `payer-v32-r1` erhöht und automatische Tests um Option-A- sowie Subpath-Bildprüfungen ergänzt.
+
+---
+
 ## 🚀 Version 3.1.1 (December 2026)
 
 **Focus:** *QA Viewer `View (Rendered)` & `Load from Cloud` Fixes, Vue Scoped-CSS Safety & Translation Pipeline Maintenance*
