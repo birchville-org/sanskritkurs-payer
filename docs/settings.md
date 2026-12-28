@@ -8,7 +8,7 @@ title: Einstellungen
 </ClientOnly>
 
 ::: note-box  Informationen & Version
-- **Aktuelle Version**: `v3.2.0`
-- **Release Notes & Changelog**: [Was ist neu in v3.2.0?](/release-notes)
+- **Aktuelle Version**: `v3.3.0`
+- **Release Notes & Changelog**: [Was ist neu in v3.3.0?](/release-notes)
 - **Quellcode & Repository**: [GitHub Repository](https://github.com/birchville-org/sanskritkurs-payer)
 :::

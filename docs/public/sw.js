@@ -5,7 +5,7 @@
 
 // Cache Name with Version
 // Convention: payer-v{phase}-r{revision}
-const CACHE_VERSION = 'payer-v32-r1'
+const CACHE_VERSION = 'payer-v33-r1'
 const CACHE_NAME = `payer-cache-${CACHE_VERSION}`
 
 // Published curated locales — aligned with docs/.vitepress/languages.mjs

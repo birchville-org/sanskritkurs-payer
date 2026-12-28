@@ -5,8 +5,10 @@ This reference documents tricky edge cases, container nesting, and specific rule
 ## 1. Static Editing & Submission Workflow (Zero-PAT)
 
 The QA Viewer runs 100% statically — no login, no server backend, and no GitHub Personal Access Token (PAT) required:
-* **No Account Needed (Default):** Edit directly in the browser, click **`Submit Changes`** (`Cmd+S` / `Ctrl+S`), download the Markdown file (`<lang>-lektionXX.md`), and email it to `webmaster@birchville.cc`.
+* **No Account Needed (Default):** Edit directly in the browser and click **`Submit Changes`** (`Cmd+S` / `Ctrl+S`):
+  - **Mail Draft (`.eml`) — Attachment + Full Diff:** Downloads `<lang>-lektionXX.eml` pre-addressed to `webmaster@birchville.cc` with `<lang>-lektionXX.md` already attached and the complete Unified Diff in the email body (double-click to open in Apple Mail, Outlook, or Thunderbird). Because browsers block `mailto:` links from auto-attaching local files, webmail users can alternatively use **`Open Mail App (with Diff)`** + **`Download .md Only`**, **`Copy Diff`**, or native **`Share to Mail`** where supported.
 * **With a GitHub Account (Zero PAT):** Click **`Submit Changes`** -> **`Submit Pull Request on GitHub`**. Your edited Markdown is copied to the clipboard and GitHub opens the repository web editor directly so you can paste and propose a Pull Request without creating any token.
+* **Changed or New Images:** The QA Viewer edits Markdown text only. If you replace or add an image, attach the image file (`.webp`, `.jpg`, `.png`) separately to your email draft and state which image path it replaces (e.g. `/images/lekt0102.webp`) along with source, author, and license details (for `### Quellen` and `licenses.md`).
 * **Local Clone Workflow:** Use **`Local ▾ -> Open Local File...`** / **`Save Local File`** (or **`Save directly to disk`** inside the submit dialog) via the browser File System Access API.
 
 ### The Most Important Buttons

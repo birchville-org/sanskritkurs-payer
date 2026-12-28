@@ -7,6 +7,7 @@
     <meta name="color-scheme" content="light dark">
     <title>Sanskrit Course - Side-by-Side QA Viewer</title>
     <script src="qa_editor.js"></script>
+    <script src="qa_submit_helpers.js?v=330"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap');
 
@@ -679,6 +680,67 @@
         .dropdown:hover .dropdown-content {
             display: block;
         }
+
+        /* Submit Modal Diff Preview & Feedback */
+        .qa-diff-details {
+            margin-top: 0.85rem;
+        }
+        .qa-diff-details summary {
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 600;
+            user-select: none;
+        }
+        .qa-diff-preview {
+            margin: 0.5rem 0 0 0;
+            padding: 0.65rem 0.75rem;
+            max-height: 240px;
+            overflow: auto;
+            border-radius: 6px;
+            border: 1px solid rgba(72, 98, 110, 0.35);
+            background: var(--color-parchment, #fcf9f2);
+            color: var(--color-ink, #03192e);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Liberation Mono", monospace;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            white-space: pre;
+        }
+        .qa-diff-line {
+            display: block;
+        }
+        .qa-diff-add {
+            background: rgba(22, 163, 74, 0.14);
+            color: #166534;
+        }
+        .dark .qa-diff-add {
+            background: rgba(34, 197, 94, 0.18);
+            color: #86efac;
+        }
+        .qa-diff-del {
+            background: rgba(220, 38, 38, 0.14);
+            color: #991b1b;
+        }
+        .dark .qa-diff-del {
+            background: rgba(248, 113, 113, 0.18);
+            color: #fca5a5;
+        }
+        .qa-diff-hunk {
+            color: #2563eb;
+            font-weight: 600;
+        }
+        .dark .qa-diff-hunk {
+            color: #93c5fd;
+            font-weight: 600;
+        }
+        .qa-diff-meta {
+            opacity: 0.75;
+            font-weight: 600;
+        }
+        .qa-copy-status {
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
     </style>
     <style id="editor-preview-styles">
         /* === Editor-Preview Container Styles ===
@@ -1085,7 +1147,7 @@
         const SYNTAX_I18N = {
             de: { std:'Standard Markdown', ext:'Erweitertes Markdown', mmd:'MultiMD Tabellen', cnt:'Container Blöcke',
                   h16:'H1–H6', bold:'Fett', ital:'Kursiv', code:'Code (Inline)', bq:'Zitatblock', list:'Liste',
-                  link:'Link', img:'Bild', tbl:'Tabelle', fn:'Fußnote', dl:'Definitionsliste', hr:'Trennlinie', br:'Zeilenumbruch', ind:'Einrückung',
+                  link:'Link', img:'Bild', tbl:'Tabelle', fn:'Fussnote', dl:'Definitionsliste', hr:'Trennlinie', br:'Zeilenumbruch', ind:'Einrückung',
                   cs:'Spalten (Colspan)', rs:'Zeilen (Rowspan)', yel:'gelb', ora:'orange', vio:'violett', gry:'grau',
                   indt:'eingerückt', ctr:'zentriert', med:'Bild-Block', del:'unsichtbar',
                   noh:'Tabelle ohne Header', cmp:'Kompakte Tabelle', laut:'Laut-Tabelle', met:'Metrik', dev:'Devanāgarī', skt:'explizites Sanskrit' },
@@ -1490,7 +1552,7 @@
             }
         }
 
-        // Sicherheitsabfrage beim Verlassen/Schließen des Tabs
+        // Sicherheitsabfrage beim Verlassen/Schliessen des Tabs
         window.addEventListener('beforeunload', (e) => {
             const currentVal = cmEditor ? cmEditor.state.doc.toString() : (document.getElementById('editor-input') || {}).value || '';
             if (window._originalEditorContentText !== undefined && currentVal !== window._originalEditorContentText) {
@@ -1554,6 +1616,8 @@
         window._editorFrontmatter = '';
 
         window._originalEditorContentText = '';
+
+        window._baselineFullSourceText = '';
 
         function updateSaveButtonState() {
             const currentText = cmEditor ? cmEditor.state.doc.toString() : (document.getElementById('editor-input') || {}).value || '';
@@ -1660,6 +1724,7 @@
                 const cleanValue = stripFrontmatter(cleanText);
                 editorInput.value = cleanValue;
                 window._originalEditorContentText = cleanValue;
+                window._baselineFullSourceText = cleanText;
                 if (cmEditor) {
                     QaEditor.setDoc(cmEditor, cleanValue);
                     const offset = window._editorFrontmatter ? (window._editorFrontmatter.split('\n').length - 1) : 0;
@@ -1667,7 +1732,9 @@
                 }
             } catch(e) {
                 editorInput.value = '';
+                window._editorFrontmatter = '';
                 window._originalEditorContentText = '';
+                window._baselineFullSourceText = '';
                 editorInput.placeholder = 'Error: ' + mdUrl + ' could not be loaded.';
                 if (cmEditor) QaEditor.setDoc(cmEditor, '');
             }
@@ -1995,6 +2062,7 @@
                     return true;
                 } catch (_) {}
             }
+            const previousFocus = document.activeElement;
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.setAttribute('readonly', '');
@@ -2004,19 +2072,27 @@
             let ok = false;
             try {
                 ok = document.execCommand('copy');
-            } catch (_) {}
-            ta.remove();
+            } catch (_) {
+                ok = false;
+            } finally {
+                ta.remove();
+                previousFocus?.focus?.({ preventScroll: true });
+            }
             return ok;
         }
 
-        function triggerMarkdownDownload(filename, content) {
+        function triggerBlobDownload(filename, content, mimeType = 'application/octet-stream') {
             const a = document.createElement('a');
             a.download = filename;
-            a.href = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
+            a.href = URL.createObjectURL(new Blob([content], { type: mimeType }));
             document.body.appendChild(a);
             a.click();
             a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        }
+
+        function triggerMarkdownDownload(filename, content) {
+            triggerBlobDownload(filename, content, 'text/markdown;charset=utf-8');
         }
 
         function renderSubmitFeedback(buildContentFn) {
@@ -2027,52 +2103,220 @@
             box.style.display = 'block';
         }
 
-        async function submitViaDownloadAndEmail() {
+        function buildDiffPreviewElement(diffText) {
+            const pre = document.createElement('pre');
+            pre.className = 'qa-diff-preview';
+            if (!diffText) {
+                const lineEl = document.createElement('span');
+                lineEl.className = 'qa-diff-line';
+                lineEl.style.opacity = '0.75';
+                lineEl.textContent = 'No changes detected compared to the loaded source.';
+                pre.appendChild(lineEl);
+                return pre;
+            }
+            for (const line of diffText.split('\n')) {
+                const span = document.createElement('span');
+                let cls = 'qa-diff-line';
+                if (line.startsWith('--- ') || line.startsWith('+++ ')) cls += ' qa-diff-meta';
+                else if (line.startsWith('@@')) cls += ' qa-diff-hunk';
+                else if (line.startsWith('+')) cls += ' qa-diff-add';
+                else if (line.startsWith('-')) cls += ' qa-diff-del';
+                span.className = cls;
+                span.textContent = line;
+                pre.appendChild(span);
+            }
+            return pre;
+        }
+
+        function attachCopyAction(btn, getTextFn, defaultLabel, getStatusFn) {
+            btn.onclick = async () => {
+                const ok = await copyTextToClipboard(getTextFn());
+                const { statusEl, announce } = getStatusFn();
+                btn.textContent = ok ? '✓ Copied' : 'Copy failed';
+                announce(ok ? 'Copied to clipboard' : 'Copy failed');
+                clearTimeout(btn._copyResetTimer);
+                btn._copyResetTimer = setTimeout(() => {
+                    btn.textContent = defaultLabel;
+                    if (statusEl) statusEl.textContent = '';
+                }, 1800);
+            };
+        }
+
+        async function submitViaDownloadAndEmail(options = {}) {
+            const { mode = 'eml' } = options;
+            const helpers = window.QaSubmitHelpers;
+            if (!helpers) {
+                alert('Submit helper module (qa_submit_helpers.js) failed to load. Please reload the page.');
+                return;
+            }
+
             const meta = getCurrentEditMetadata();
             const { bodyText, fullText } = prepareEditorMarkdownForSave();
-            triggerMarkdownDownload(meta.downloadName, fullText);
+            const baseline = window._baselineFullSourceText;
+            const diffResult = helpers.buildUnifiedDiff(baseline, fullText, meta.repoPath);
+
+            const mail = 'webmaster@birchville.cc';
+            const emlName = `${meta.lang}-lektion${meta.lessonNum}.eml`;
+            const fullEmailBody = helpers.buildEmailBodyWithDiff({
+                repoPath: meta.repoPath,
+                downloadName: meta.downloadName,
+                diffResult
+            }).bodyText;
+            const mailtoData = helpers.buildMailtoUrl({
+                to: mail,
+                repoPath: meta.repoPath,
+                downloadName: meta.downloadName,
+                diffResult
+            });
+            const emlContent = helpers.buildEmlDraft({
+                to: mail,
+                subject: mailtoData.subject,
+                bodyText: fullEmailBody,
+                attachmentFilename: meta.downloadName,
+                attachmentContent: fullText
+            });
+
+            if (mode === 'md') {
+                triggerMarkdownDownload(meta.downloadName, fullText);
+            } else {
+                triggerBlobDownload(emlName, emlContent, 'message/rfc822;charset=utf-8');
+            }
+
             window._originalEditorContentText = bodyText;
             updateSaveButtonState();
 
-            const mail = 'webmaster@birchville.cc';
-            const subject = encodeURIComponent(`QA Correction: ${meta.repoPath}`);
-            const body = encodeURIComponent(
-                `Hello Webmaster,\n\nAttached is my revised version of "${meta.repoPath}" (${meta.downloadName}) from the QA Viewer.\n\nBest regards,\n`
-            );
-            const mailtoUrl = `mailto:${mail}?subject=${subject}&body=${body}`;
+            let shareMdFile = null;
+            let canShareFile = false;
+            try {
+                if (typeof File === 'function' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+                    const candidateFile = new File([fullText], meta.downloadName, { type: 'text/markdown' });
+                    if (navigator.canShare({ files: [candidateFile] })) {
+                        shareMdFile = candidateFile;
+                        canShareFile = true;
+                    }
+                }
+            } catch (_) {
+                canShareFile = false;
+            }
+
+            const primaryBtnStyle = 'display:inline-block; background:#eab308; color:#03192e; border:none; text-decoration:none; padding:0.45rem 0.9rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;';
+            const secondaryBtnStyle = 'display:inline-block; background:transparent; color:var(--color-ink, #03192e); border:1px solid var(--color-slate, #48626e); text-decoration:none; padding:0.45rem 0.9rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;';
 
             renderSubmitFeedback((box) => {
                 const title = document.createElement('div');
                 title.style.cssText = 'font-weight:600; margin-bottom:0.4rem;';
-                title.textContent = `✓ Downloaded "${meta.downloadName}" to your Downloads folder.`;
+                title.textContent = mode === 'md'
+                    ? `✓ Downloaded "${meta.downloadName}" to your Downloads folder.`
+                    : `✓ Downloaded mail draft "${emlName}" (includes "${meta.downloadName}" attached + full diff).`;
 
                 const note = document.createElement('p');
                 note.style.cssText = 'margin:0 0 0.75rem 0; font-size:0.88rem; opacity:0.9; line-height:1.45;';
-                note.textContent = `Open your email client below, attach "${meta.downloadName}" from Downloads, and send it to ${mail}.`;
+                if (mode === 'md') {
+                    note.textContent = `Download the .eml draft below (opens in Apple Mail, Outlook, or Thunderbird with "${meta.downloadName}" already attached and the full diff in the body), or open your email client and attach "${meta.downloadName}" manually (browsers block auto-attaching via mailto: links).`;
+                } else {
+                    note.textContent = `Double-click "${emlName}" to open Apple Mail, Outlook, or Thunderbird with "${meta.downloadName}" already attached and the full diff prefilled. Using webmail (e.g. Gmail)? Browsers cannot auto-attach files to mailto: links — click "Open Mail App (with Diff)" and "Download .md Only" to attach it manually.`;
+                }
+
+                box.appendChild(title);
+                box.appendChild(note);
+
+                if (mailtoData.truncated) {
+                    const truncNote = document.createElement('p');
+                    truncNote.style.cssText = 'margin:0 0 0.75rem 0; font-size:0.82rem; opacity:0.85; line-height:1.4;';
+                    truncNote.textContent = 'Note: Long diffs are shortened inside "Open Mail App (with Diff)" due to mailto: URL limits; the .eml draft and "Copy Diff" always contain the complete diff.';
+                    box.appendChild(truncNote);
+                }
 
                 const actions = document.createElement('div');
-                actions.style.cssText = 'display:flex; gap:0.6rem; flex-wrap:wrap;';
+                actions.style.cssText = 'display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;';
+
+                const statusEl = document.createElement('span');
+                statusEl.className = 'qa-copy-status';
+                statusEl.setAttribute('role', 'status');
+                let statusTimer = null;
+                let lastStatusMsg = '';
+                const getStatus = () => ({
+                    statusEl,
+                    announce: (msg) => {
+                        clearTimeout(statusTimer);
+                        let nextMsg = msg;
+                        if (nextMsg === lastStatusMsg) nextMsg += '\u00A0';
+                        lastStatusMsg = nextMsg;
+                        statusEl.textContent = nextMsg;
+                        statusTimer = setTimeout(() => { statusEl.textContent = ''; }, 1800);
+                    }
+                });
+
+                if (canShareFile && shareMdFile) {
+                    const shareBtn = document.createElement('button');
+                    shareBtn.type = 'button';
+                    shareBtn.textContent = 'Share to Mail (with Attachment)';
+                    shareBtn.style.cssText = primaryBtnStyle;
+                    shareBtn.onclick = async () => {
+                        try {
+                            await navigator.share({
+                                files: [shareMdFile],
+                                title: mailtoData.subject,
+                                text: fullEmailBody
+                            });
+                        } catch (err) {
+                            if (err && err.name !== 'AbortError') console.warn('Web Share failed:', err);
+                        }
+                    };
+                    actions.appendChild(shareBtn);
+                }
+
+                if (mode === 'md') {
+                    const emlBtn = document.createElement('button');
+                    emlBtn.type = 'button';
+                    emlBtn.textContent = 'Download .eml Mail Draft (Attachment + Full Diff)';
+                    emlBtn.style.cssText = canShareFile ? secondaryBtnStyle : primaryBtnStyle;
+                    emlBtn.onclick = () => triggerBlobDownload(emlName, emlContent, 'message/rfc822;charset=utf-8');
+                    actions.appendChild(emlBtn);
+                }
 
                 const mailLink = document.createElement('a');
-                mailLink.href = mailtoUrl;
-                mailLink.textContent = 'Open Email App';
-                mailLink.style.cssText = 'display:inline-block; background:#eab308; color:#03192e; text-decoration:none; padding:0.45rem 0.9rem; border-radius:6px; font-weight:600; font-size:0.85rem;';
+                mailLink.href = mailtoData.url;
+                mailLink.textContent = 'Open Mail App (with Diff)';
+                mailLink.style.cssText = (mode === 'eml' && !canShareFile) ? primaryBtnStyle : secondaryBtnStyle;
+                actions.appendChild(mailLink);
+
+                if (mode === 'eml') {
+                    const mdBtn = document.createElement('button');
+                    mdBtn.type = 'button';
+                    mdBtn.textContent = 'Download .md Only';
+                    mdBtn.style.cssText = secondaryBtnStyle;
+                    mdBtn.onclick = () => triggerMarkdownDownload(meta.downloadName, fullText);
+                    actions.appendChild(mdBtn);
+                }
+
+                if (diffResult.changed) {
+                    const copyDiffBtn = document.createElement('button');
+                    copyDiffBtn.type = 'button';
+                    copyDiffBtn.textContent = 'Copy Diff';
+                    copyDiffBtn.style.cssText = secondaryBtnStyle;
+                    attachCopyAction(copyDiffBtn, () => diffResult.diffText, 'Copy Diff', getStatus);
+                    actions.appendChild(copyDiffBtn);
+                }
 
                 const copyBtn = document.createElement('button');
                 copyBtn.type = 'button';
                 copyBtn.textContent = 'Copy Markdown';
-                copyBtn.style.cssText = 'background:transparent; color:var(--color-ink, #03192e); border:1px solid var(--color-slate, #48626e); padding:0.45rem 0.9rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;';
-                copyBtn.onclick = async () => {
-                    const ok = await copyTextToClipboard(fullText);
-                    copyBtn.textContent = ok ? '✓ Copied' : 'Copy failed';
-                    setTimeout(() => { copyBtn.textContent = 'Copy Markdown'; }, 1800);
-                };
-
-                actions.appendChild(mailLink);
+                copyBtn.style.cssText = secondaryBtnStyle;
+                attachCopyAction(copyBtn, () => fullText, 'Copy Markdown', getStatus);
                 actions.appendChild(copyBtn);
-                box.appendChild(title);
-                box.appendChild(note);
+                actions.appendChild(statusEl);
                 box.appendChild(actions);
+
+                const details = document.createElement('details');
+                details.className = 'qa-diff-details';
+                const summary = document.createElement('summary');
+                summary.textContent = diffResult.changed
+                    ? `Preview Unified Diff (+${diffResult.additions} / -${diffResult.deletions} lines)`
+                    : 'Preview Unified Diff (no changes vs. loaded source)';
+                details.appendChild(summary);
+                details.appendChild(buildDiffPreviewElement(diffResult.diffText));
+                box.appendChild(details);
             });
         }
 
@@ -2152,6 +2396,7 @@
                 const editorInput = document.getElementById('editor-input');
                 editorInput.value = cleanValue;
                 window._originalEditorContentText = cleanValue;
+                window._baselineFullSourceText = cleanText;
                 if (cmEditor) {
                     QaEditor.setDoc(cmEditor, cleanValue);
                     const offset = window._editorFrontmatter ? (window._editorFrontmatter.split('\n').length - 1) : 0;
@@ -2177,6 +2422,7 @@
                     const editorInput = document.getElementById('editor-input');
                     editorInput.value = cleanValue;
                     window._originalEditorContentText = cleanValue;
+                    window._baselineFullSourceText = cleanText;
                     if (cmEditor) {
                         QaEditor.setDoc(cmEditor, cleanValue);
                         const offset = window._editorFrontmatter ? (window._editorFrontmatter.split('\n').length - 1) : 0;
@@ -2253,7 +2499,7 @@
             }
 
             openSubmitModal();
-            await submitViaDownloadAndEmail();
+            await submitViaDownloadAndEmail({ mode: 'md' });
         }
 
         // --- Header matching utilities ---
@@ -2813,7 +3059,7 @@
 
     <!-- SUBMIT MODAL -->
     <div id="submit-modal" onclick="if (event.target === this) closeSubmitModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(3,25,46,0.8); z-index:10000; justify-content:center; align-items:center; backdrop-filter:blur(4px);">
-        <div style="background:var(--color-parchment, #fcf9f2); color:var(--color-ink, #03192e); width:90%; max-width:620px; border-radius:12px; padding:2rem; box-shadow:0 10px 30px rgba(0,0,0,0.5); position:relative; font-family:'Inter', sans-serif; border:1px solid var(--color-slate, #48626e);">
+        <div style="background:var(--color-parchment, #fcf9f2); color:var(--color-ink, #03192e); width:90%; max-width:620px; max-height:90vh; overflow-y:auto; border-radius:12px; padding:2rem; box-shadow:0 10px 30px rgba(0,0,0,0.5); position:relative; font-family:'Inter', sans-serif; border:1px solid var(--color-slate, #48626e);">
             <button onclick="closeSubmitModal()" aria-label="Close" style="position:absolute; top:1.25rem; right:1.25rem; background:none; border:none; font-size:2rem; cursor:pointer; color:var(--color-slate, #48626e); line-height:1;">&times;</button>
             <h2 style="margin-top:0; margin-bottom:0.35rem; font-family:'Newsreader', serif;">Submit Changes</h2>
             <p style="margin:0 0 1.25rem 0; font-size:0.88rem; opacity:0.85; border-bottom:1px solid var(--color-slate, #48626e); padding-bottom:0.75rem;">
@@ -2823,8 +3069,8 @@
             <div style="display:flex; flex-direction:column; gap:0.9rem;">
                 <!-- OPTION 1: DOWNLOAD & EMAIL -->
                 <button type="button" onclick="submitViaDownloadAndEmail()" id="btn-submit-email" style="display:flex; flex-direction:column; align-items:flex-start; background:#eab308; color:#03192e; border:none; padding:1rem 1.35rem; border-radius:8px; cursor:pointer; text-align:left; transition:opacity 0.2s;" onmouseover="this.style.opacity=0.9" onmouseout="this.style.opacity=1">
-                    <strong style="font-size:1.05rem; margin-bottom:0.25rem;">1. Download &amp; Email to Webmaster (Recommended)</strong>
-                    <span style="font-size:0.88rem; opacity:0.9;">No account or token needed. Downloads the edited Markdown file and prepares an email to webmaster@birchville.cc.</span>
+                    <strong style="font-size:1.05rem; margin-bottom:0.25rem;">1. Download Mail Draft (.eml) with Attachment &amp; Diff (Recommended)</strong>
+                    <span style="font-size:0.88rem; opacity:0.9;">No account or token needed. Downloads a ready-to-open email draft for webmaster@birchville.cc with the edited .md file attached and the full Unified Diff in the body (also includes mailto: and .md download).</span>
                 </button>
 
                 <!-- OPTION 2: GITHUB WEB PR (ZERO-PAT) -->
@@ -2836,7 +3082,11 @@
 
             <div id="submit-modal-feedback" style="display:none; margin-top:1.1rem; padding:0.95rem 1.1rem; border-radius:8px; background:var(--color-parchment-dark, #f1eee7); border:1px solid var(--color-slate, #48626e);"></div>
 
-            <div style="margin-top:1.2rem; padding-top:0.85rem; border-top:1px solid rgba(72,98,110,0.25); font-size:0.86rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <p id="submit-modal-image-note" style="margin:0.95rem 0 0 0; font-size:0.83rem; opacity:0.84; line-height:1.45;">
+                <strong>Changed or new images?</strong> Attach the image file(s) separately to your email and note which image they replace along with source and license details.
+            </p>
+
+            <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid rgba(72,98,110,0.25); font-size:0.86rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                 <span style="opacity:0.8;">Working on a local clone?</span>
                 <button type="button" onclick="saveLocalFile()" id="btn-submit-local" style="background:none; border:none; color:#2563eb; text-decoration:underline; cursor:pointer; padding:0; font-family:inherit; font-size:0.86rem; font-weight:600;">Save directly to disk (File System Access API)</button>
             </div>

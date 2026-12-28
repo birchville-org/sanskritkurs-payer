@@ -8,6 +8,18 @@ description: Overview of updates, new features, and technical enhancements in Sa
 
 Overview of releases, new features, and technical optimizations in the Sanskritkurs platform.
 
+## 🚀 Version 3.3.0 (December 2026)
+
+**Focus:** *QA-Viewer «Submit Changes»: `.eml`-Mail-Entwurf mit Attachment & Unified Diff im E-Mail-Text*
+
+### ✨ Features & Fixes
+- **`.eml`-Mail-Entwurf mit `.md`-Attachment (`docs/public/qa_submit_helpers.js`, `docs/public/qa_viewer.html`)**: Option 1 im «Submit Changes»-Dialog erzeugt nun einen RFC-5322-`multipart/mixed`-Entwurf (`<lang>-lektionXX.eml` mit `X-Unsent: 1` und `X-Uniform-Type-Identifier: com.apple.mail-draft`), der sowohl die geänderte `<lang>-lektionXX.md`-Datei als Base64-Anhang als auch den vollständigen Unified Diff im E-Mail-Text mitliefert.
+- **Unified Diff im E-Mail-Text & Web-Workflow (`qa_viewer.html`, `qa_submit_helpers.js`)**: Berechnet einen reinen JS-Zeilendiff (inkl. UTF-8/Devanāgarī- und Frontmatter-Zeilenbezug) gegen eine beim Laden fixierte Baseline (`_baselineFullSourceText`), begrenzt `mailto:`-URLs sicher auf max. `1900` Zeichen und ergänzt `Open Mail App (with Diff)`, `Download .md Only`, `Copy Diff`, aufklappbare Diff-Vorschau (`details.qa-diff-details`) sowie `Share to Mail (with Attachment)` (Web Share API, wo vom Browser unterstützt).
+- **Bild-Anhang-Hinweis (`qa_viewer.html`, `qa_help.md`)**: Hinweis im «Submit Changes»-Modal und in Abschnitt 1 der QA-Hilfe, dass geänderte oder neue Bilddateien separat an die E-Mail angehängt und mit Zielpfad, Quelle sowie Lizenz beschrieben werden müssen.
+- **Service Worker & Tests (`docs/public/sw.js`, `scripts/tests/qa_viewer_and_css.test.mjs`)**: `CACHE_VERSION` auf `payer-v33-r1` erhöht und Unit-Tests für Unified Diff, `mailto:`-Längenbegrenzung, RFC-2047/RFC-5322-EML-Generierung sowie die unveränderte Submit-Baseline ergänzt.
+
+---
+
 ## 🚀 Version 3.2.0 (December 2026)
 
 **Focus:** *Vereinfachter statischer Zero-PAT QA-Viewer für externe Autoren & Subpath-Bildfix*
@@ -174,7 +186,7 @@ Overview of releases, new features, and technical optimizations in the Sanskritk
 
 ### ✨ Features & Highlights
 - **Plattform- & Backend-Stabilität**:
-  - **Tauri Desktop Wrapper vollständig entfernt**: Vollständiger Rückbau des veralteten Desktop-Wrappers `src-tauri/` sowie Bereinigung der Konfigurationen und Build-Skripte (`config.mjs`, `locale-filter.js`, `package.json`, `.gitignore`). Die Plattform fokussiert sich nun ausschließlich auf Web und PWA.
+  - **Tauri Desktop Wrapper vollständig entfernt**: Vollständiger Rückbau des veralteten Desktop-Wrappers `src-tauri/` sowie Bereinigung der Konfigurationen und Build-Skripte (`config.mjs`, `locale-filter.js`, `package.json`, `.gitignore`). Die Plattform fokussiert sich nun ausschliesslich auf Web und PWA.
 - **Datenintegrität & Kernfunktionen**:
   - **Tabellen-Zeilenumbrüche (`:br`)**: Aktualisierung auf `markdown-it-extensible@1.4.2`. Behebung von Regex-Grenzfällen bei Zeilenumbrüchen innerhalb von Tabellenzellen, sodass `:br` nun auch unmittelbar vor Ziffern (z. B. Verbklassen `:br5 P`) sowie unmittelbar nach Wortzeichen (z. B. `Wurzel:br`) zuverlässig in `<br>`-Tags gerendert wird.
 
@@ -262,7 +274,7 @@ Overview of releases, new features, and technical optimizations in the Sanskritk
 - **Sicherheits- & Parser-Härtungen (`markdown-it-extensible@1.3.2`)**:
   - Konsequenter XSS-Schutz durch HTML-Escaping bei benutzerdefinierten Container-Titeln.
   - Attribut- und Tag-Injection-Schutz für alle Block-Container und Inline-Direktiven.
-  - Nesting-Stack-Schutz (`nesting.js`): Unbekannte Container schließen übergeordnete Blöcke nicht mehr vorzeitig.
+  - Nesting-Stack-Schutz (`nesting.js`): Unbekannte Container schliessen übergeordnete Blöcke nicht mehr vorzeitig.
   - Robuste Regex-Prävention gegen Falsch-Positive bei Zeitangaben und URLs.
 - **Dokumentation & Portal-Verlinkung**:
   - Aktualisierung der Repository- und Issue-Links auf die GitHub Organization `birchville-org`.
@@ -279,7 +291,7 @@ Overview of releases, new features, and technical optimizations in the Sanskritk
   - Vollständige Migration von CodeMirror 5 (CDN) auf ein performantes lokales CodeMirror 6 Bundle (`docs/public/qa_editor.js`, esbuild).
   - Native CM6 StateFields und dynamische Dekorationen für Container-Verschachtelungen (`::: grammar-box` etc.).
   - Zeilennummern-Offsetting, Vim-Keymap-Compartment und entkoppelte Editor-Lifecycle-Verwaltung.
-- **Wissenschaftliche Fußnoten & Definitionslisten**:
+- **Wissenschaftliche Fussnoten & Definitionslisten**:
   - Integration von `markdown-it-footnote` und `markdown-it-deflist` im VitePress-Build (`config.mjs`) sowie im clientseitigen QA-Viewer-Renderer (`qa_viewer.html`).
   - Scoped CSS-Styles für `.footnotes`, `.footnote-backref`, `<dt>` und `<dd>` im Light- und Dark-Theme.
 - **Silent Auto-Repair State-Preservation**:

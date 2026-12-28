@@ -8,6 +8,18 @@ description: Overview of updates, new features, and technical enhancements in th
 
 Overview of releases, new features, and technical optimizations in the Sanskrit Course platform.
 
+## 🚀 Version 3.3.0 (December 2026)
+
+**Focus:** *QA Viewer "Submit Changes": `.eml` Mail Draft Attachment & Unified Diff in Email Body*
+
+### ✨ Features & Fixes
+- **`.eml` Mail Draft with `.md` Attachment (`docs/public/qa_submit_helpers.js`, `docs/public/qa_viewer.html`)**: Option 1 in the "Submit Changes" modal now generates an RFC 5322 `multipart/mixed` draft (`<lang>-lektionXX.eml` with `X-Unsent: 1` and `X-Uniform-Type-Identifier: com.apple.mail-draft`) embedding the edited `<lang>-lektionXX.md` file as a Base64 attachment and the full Unified Diff in the plain-text body.
+- **Unified Diff in Email Body & Webmail Controls (`qa_viewer.html`, `qa_submit_helpers.js`)**: Computes a zero-dependency line diff (supporting UTF-8/Devanāgarī and frontmatter-aligned line numbers) against a persistent load-time baseline (`_baselineFullSourceText`), caps `mailto:` URLs safely at `1900` encoded chars, and adds `Open Mail App (with Diff)`, `Download .md Only`, `Copy Diff`, a collapsible preview (`details.qa-diff-details`), and `Share to Mail (with Attachment)` where Web Share Level 2 file sharing is supported.
+- **Changed Images Notice (`qa_viewer.html`, `qa_help.md`)**: Documented in the submit modal and QA Help Section 1 that replaced or new binary images must be attached separately to the email along with target path, source, and license details.
+- **Service Worker & Tests (`docs/public/sw.js`, `scripts/tests/qa_viewer_and_css.test.mjs`)**: Bumped `CACHE_VERSION` to `payer-v33-r1` and added unit tests covering Unified Diff edge cases, `mailto:` URL caps, RFC 2047/RFC 5322 `.eml` round-trips, and baseline preservation.
+
+---
+
 ## 🚀 Version 3.2.0 (December 2026)
 
 **Focus:** *Simplified Static Zero-PAT QA Viewer for External Authors & Subpath Image Fix*
